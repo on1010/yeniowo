@@ -17,7 +17,7 @@ class Bot(BaseBot):
         super().__init__()
         self.data_file = "data.json"
         self.load_data()
-        self.admins = ["Atekinz"]  # Admin listesi
+        self.admins = ["Atknz"]  # Admin listesi
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -345,8 +345,8 @@ class WebServer():
         t.start()
 
 class RunBot():
-    room_id = "65b0c62e2ba06c8f8a095355"
-    bot_token = "b350dbbbb343dcff86546906b33952416ce80933bea0419d45240756e45cc5dc"
+    room_id = "675f21fcecbfd6b18c0474f3"
+    bot_token = "de29bb353e3d2be63f50157cb3d6c857bfc6ab46bb21b53451d903e015f76831"
     bot_file = "main"
     bot_class = "Bot"
 

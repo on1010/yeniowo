@@ -1,5 +1,80 @@
-
 {
-  "users": {},
+  "users": {
+    "675f21fcecbfd6b18c0474f3": {
+      "points": 408,
+      "animals": {
+        "domuz": 2,
+        "kurt": 1,
+        "aslan": 1,
+        "bizon": 2,
+        "koyun": 1,
+        "tavuk": 3,
+        "jaguar": 1,
+        "inek": 1,
+        "ördek": 1,
+        "bufalo": 1,
+        "kartal": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": []
+    },
+    "63f218345990fedcddc400b1": {
+      "points": 918,
+      "animals": {
+        "gergedan": 1,
+        "puma": 2,
+        "kurt": 1,
+        "quetzalcoatl": 1,
+        "kartal": 3,
+        "ördek": 1,
+        "köpek": 2,
+        "moose": 1,
+        "tavuk": 1,
+        "keçi": 1,
+        "koyun": 1,
+        "griffin": 1,
+        "tavşan": 2,
+        "domuz": 1,
+        "çita": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": []
+    },
+    "63187f0bbc9ba12bd6e89216": {
+      "points": 1538,
+      "animals": {
+        "tavuk": 2,
+        "gergedan": 1,
+        "fare": 1,
+        "domuz": 1,
+        "feniks": 1,
+        "yaban domuzu": 1,
+        "bizon": 1,
+        "kaplan": 1,
+        "moose": 1,
+        "keçi": 1,
+        "koyun": 1,
+        "leopar": 1,
+        "hipopotam": 2,
+        "kurt": 2,
+        "ördek": 1,
+        "köpek": 1,
+        "manticore": 1,
+        "kedi": 2,
+        "kartal": 1,
+        "jaguar": 1,
+        "griffin": 1,
+        "leviathan": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "female",
+      "team": []
+    }
+  },
   "marriages": {}
 }
