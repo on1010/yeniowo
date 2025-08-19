@@ -182,7 +182,7 @@ Takılan itemler hayvanın gücünü artırır
             await self.duel_command(user, message)
 
         # Düello kabul etme
-        elif message_lower.startswith("!düello_kabul"):
+        elif message_lower.startswith("!onayla"):
             await self.accept_duel(user, message)
 
         # Düello reddetme
@@ -1001,7 +1001,7 @@ Takılan itemler hayvanın gücünü artırır
             "timestamp": time.time()
         }
 
-        await self.highrise.chat(f"⚔️ {user.username}, {target_username} kullanıcısına {bet_amount} puanlık düello teklif etti!\n{target_username}, kabul etmek için !düello_kabul {user.username} yazın!")
+        await self.highrise.chat(f"⚔️ {user.username}, {target_username} kullanıcısına {bet_amount} puanlık düello teklif etti!\n{target_username}, kabul etmek için !onayla - reddetmek için !onaylama yazın!")
 
     async def accept_duel(self, user: User, message: str):
         """Düello kabul etme"""

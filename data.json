@@ -1,7 +1,7 @@
 {
   "users": {
     "675f21fcecbfd6b18c0474f3": {
-      "points": 9999489830,
+      "points": 252,
       "animals": {
         "kurt": 1,
         "aslan": 1,
@@ -15,7 +15,8 @@
         "çita": 1,
         "fare": 1,
         "domuz": 1,
-        "orangutan": 1
+        "orangutan": 1,
+        "geyik": 1
       },
       "items": {
         "rune taşı": 1,
@@ -32,10 +33,11 @@
         "bizon": [
           "kristal"
         ]
-      }
+      },
+      "divorced": true
     },
     "63f218345990fedcddc400b1": {
-      "points": 6180,
+      "points": 6294,
       "animals": {
         "gergedan": 1,
         "puma": 2,
@@ -49,10 +51,11 @@
         "griffin": 1,
         "çita": 1,
         "lynx": 1,
-        "fare": 1,
+        "fare": 2,
         "orangutan": 2,
         "leopar": 1,
-        "yaban domuzu": 1
+        "yaban domuzu": 1,
+        "domuz": 1
       },
       "items": {
         "ejder kalbi": 1,
@@ -73,7 +76,8 @@
         "quetzalcoatl": [
           "ejder_kalbi"
         ]
-      }
+      },
+      "divorced": true
     },
     "63187f0bbc9ba12bd6e89216": {
       "points": 1550,
@@ -109,12 +113,13 @@
       "username": "naz_isteyaw"
     },
     "673224ffb1b3db643e6a42f8": {
-      "points": 9440,
+      "points": 9444,
       "animals": {
         "hipopotam": 1,
         "pegasus": 1,
         "tavşan": 1,
-        "kurt": 1
+        "kurt": 1,
+        "tavuk": 1
       },
       "items": {
         "gümüş yüzük": 1
@@ -143,7 +148,7 @@
       "username": "ZIZI_Cutie"
     },
     "65b96142b8bde867117aab13": {
-      "points": 6,
+      "points": 106,
       "animals": {
         "ördek": 1
       },
@@ -208,6 +213,26 @@
       "gender": "male",
       "team": [],
       "username": "Hell_._BOY"
+    },
+    "6814caf708753228f1f267c7": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "505.24"
+    },
+    "6496fa945e671d361aefa9ff": {
+      "points": 106,
+      "animals": {
+        "kedi": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "elixry"
     }
   },
   "marriages": {
@@ -238,7 +263,7 @@
     "Asterace_Atknz_1755616508": {
       "user1": "Asterace",
       "user2": "Atknz",
-      "status": "active",
+      "status": "divorced",
       "timestamp": 1755616508.8307805
     }
   }
