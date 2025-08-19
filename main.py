@@ -108,8 +108,8 @@ class Bot(BaseBot):
 !cinsiyet erkek/kadın - Cinsiyetini ayarla
 ⚔️ DÜELLO SİSTEMİ ⚔️
 !düello @kullanıcı [puan] - Düello teklif et
-!düello_kabul @kullanıcı - Düello kabul et
-!düello_red @kullanıcı - Düello reddet
+!onayla @kullanıcı - Düello kabul et
+!onaylama @kullanıcı - Düello reddet
 !saldır - Düelloda saldır
 !savun - Düelloda savun
 
@@ -188,6 +188,10 @@ Takılan itemler hayvanın gücünü artırır
         # Düello reddetme
         elif message_lower.startswith("!onaylama"):
             await self.reject_duel(user, message)
+
+        # Bilgi komutu
+        elif message_lower == "!bilgi":
+            await self.info_command(user)
 
         # Düello saldırı/savunma
         elif message_lower.startswith("!saldır") or message_lower.startswith("!savun"):
@@ -1090,12 +1094,12 @@ Takılan itemler hayvanın gücünü artırır
         # Düello mesajı (kısa versiyon)
         duel_msg = f"⚔️ DÜELLO BAŞLADI! ⚔️\n{challenger_username} vs {target_username}\n💰 Bahis: {bet_amount} puan"
         await self.highrise.chat(duel_msg)
-        
+
         # Takım bilgilerini ayrı mesajlarda gönder
         challenger_msg = f"🔴 {challenger_username} Takımı: {len(challenger_team)} hayvan"
         target_msg = f"🔵 {target_username} Takımı: {len(target_team)} hayvan"
         turn_msg = f"🎯 Sıra: {challenger_username}\n!saldır veya !savun yazın! (40 saniye)"
-        
+
         await asyncio.sleep(0.5)
         await self.highrise.chat(challenger_msg)
         await asyncio.sleep(0.5)  
@@ -1280,6 +1284,25 @@ Takılan itemler hayvanın gücünü artırır
 
     async def run(self, room_id, token) -> None:
         await __main__.main(self, room_id, token)
+
+    async def info_command(self, user: User):
+        """Bilgi komutu"""
+        info_text = """
+        💡 BOT BİLGİLERİ 💡
+        Bu bot, Highrise platformunda kullanılan bir sohbet botudur.
+        Temel özellikleri şunlardır:
+        - Hayvan avlama ve toplama sistemi
+        - Takım yönetimi ve hayvanlara item takma
+        - Market sistemi ile item, ünvan ve yüzük satın alma
+        - Evlilik ve boşanma sistemi
+        - Düello sistemi ile oyuncular arası rekabet
+        - Puanlama sistemi ve profiller
+        - Admin komutları ile bot yönetimi
+
+        Kullanabileceğiniz komutlar için !yardım yazın!
+        """
+        await self.send_whisper_chunked(user.id, info_text)
+
 
 class WebServer():
     def __init__(self):

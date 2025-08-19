@@ -75,10 +75,10 @@ market_items = {
     "kalkan": {"price": 240, "power_boost": 8, "description": "Hayvanınıza +8 güç verir"},
     "zırh": {"price": 360, "power_boost": 12, "description": "Hayvanınıza +12 güç verir"},
     "kristal": {"price": 600, "power_boost": 20, "description": "Hayvanınıza +20 güç verir"},
-    "rune taşı": {"price": 1050, "power_boost": 35, "description": "Hayvanınıza +35 güç verir"},
-    "ejder kalbi": {"price": 1500, "power_boost": 50, "description": "Hayvanınıza +50 güç verir"},
-    "phoenix tüyü": {"price": 2250, "power_boost": 75, "description": "Hayvanınıza +75 güç verir"},
-    "titan eldiveni": {"price": 3000, "power_boost": 100, "description": "Hayvanınıza +100 güç verir"}
+    "rune_taşı": {"price": 1050, "power_boost": 35, "description": "Hayvanınıza +35 güç verir"},
+    "ejder_kalbi": {"price": 1500, "power_boost": 50, "description": "Hayvanınıza +50 güç verir"},
+    "phoenix_tüyü": {"price": 2250, "power_boost": 75, "description": "Hayvanınıza +75 güç verir"},
+    "titan_eldiveni": {"price": 3000, "power_boost": 100, "description": "Hayvanınıza +100 güç verir"}
 }
 
 # Ünvanlar
@@ -98,8 +98,8 @@ titles = {
 
 # Yüzükler
 rings = {
-    "gümüş yüzük": {"price": 1000, "description": "Basit bir evlilik yüzüğü"},
-    "altın yüzük": {"price": 2500, "description": "Değerli bir evlilik yüzüğü"},
-    "elmas yüzük": {"price": 5000, "description": "Muhteşem bir evlilik yüzüğü"},
-    "kraliyet yüzüğü": {"price": 10000, "description": "En değerli evlilik yüzüğü"}
+    "gümüş_yüzük": {"price": 1000, "description": "Basit bir evlilik yüzüğü"},
+    "altın_yüzük": {"price": 2500, "description": "Değerli bir evlilik yüzüğü"},
+    "elmas_yüzük": {"price": 5000, "description": "Muhteşem bir evlilik yüzüğü"},
+    "kraliyet_yüzüğü": {"price": 10000, "description": "En değerli evlilik yüzüğü"}
 }
