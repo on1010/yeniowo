@@ -1,7 +1,7 @@
 {
   "users": {
     "675f21fcecbfd6b18c0474f3": {
-      "points": 9999490389,
+      "points": 9999490237,
       "animals": {
         "kurt": 1,
         "aslan": 1,
@@ -9,7 +9,9 @@
         "jaguar": 2,
         "bufalo": 1,
         "kartal": 1,
-        "fil": 1
+        "fil": 1,
+        "gergedan": 1,
+        "puma": 1
       },
       "items": {
         "kraliyet yüzüğü": 1,
@@ -20,10 +22,16 @@
       "team": [
         "bizon"
       ],
-      "username": "Atknz"
+      "username": "Atknz",
+      "divorced": true,
+      "equipped_items": {
+        "bizon": [
+          "kristal"
+        ]
+      }
     },
     "63f218345990fedcddc400b1": {
-      "points": 946,
+      "points": 990,
       "animals": {
         "gergedan": 1,
         "puma": 2,
@@ -34,18 +42,23 @@
         "köpek": 2,
         "moose": 1,
         "keçi": 1,
-        "koyun": 2,
+        "koyun": 3,
         "griffin": 1,
-        "çita": 1
+        "çita": 1,
+        "lynx": 1,
+        "fare": 1
       },
       "items": {},
       "title": "çırak",
       "gender": "male",
       "team": [
         "griffin",
-        "quetzalcoatl"
+        "quetzalcoatl",
+        "gergedan",
+        "çita"
       ],
-      "username": "Asterace"
+      "username": "Asterace",
+      "divorced": true
     },
     "63187f0bbc9ba12bd6e89216": {
       "points": 1538,
@@ -104,8 +117,14 @@
     "Atknz_Asterace_1755605641": {
       "user1": "Atknz",
       "user2": "Asterace",
-      "status": "pending",
+      "status": "divorced",
       "timestamp": 1755605641.9710977
+    },
+    "Atknz_Asterace_1755607982": {
+      "user1": "Atknz",
+      "user2": "Asterace",
+      "status": "pending",
+      "timestamp": 1755607982.9477735
     }
   }
 }
