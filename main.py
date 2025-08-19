@@ -169,6 +169,10 @@ Takılan itemler hayvanın gücünü artırır
         elif message_lower.startswith("!tak"):
             await self.equip_item_command(user, message)
 
+        # Item satma komutu
+        elif message_lower.startswith("!sat"):
+            await self.sell_item_command(user, message)
+
         # Düello komutu
         elif message_lower.startswith("!düello"):
             await self.duel_command(user, message)
@@ -239,12 +243,12 @@ Takılan itemler hayvanın gücünü artırır
             user_data["points"] += points_earned
             self.save_data()
             
-            result_msg = f"🎉 {formatted_name} başarıyla {animal_name.upper()} yakaladı!\n💪 Güç: {animal_data['power']}\n💰 Kazanılan puan: {points_earned}"
-            await self.send_whisper_chunked(user.id, f"🎉 Tebrikler! {animal_name.upper()} yakaladınız!\n💪 Güç: {animal_data['power']}\n💰 Kazanılan puan: {points_earned}")
+            result_msg = f"🎉 {formatted_name} {animal_name.upper()} yakaladı! (+{points_earned} puan)"
+            await self.send_whisper_chunked(user.id, f"🎉 {animal_name.upper()} yakaladınız! +{points_earned} puan")
         else:
             # Başarısız av
-            result_msg = f"😞 {formatted_name} avında başarısız oldu! {animal_name.upper()} kaçtı."
-            await self.send_whisper_chunked(user.id, f"😞 {animal_name.upper()} kaçtı! Şansınızı tekrar deneyin.")
+            result_msg = f"😞 {formatted_name} {animal_name.upper()} kaçırdı!"
+            await self.send_whisper_chunked(user.id, f"😞 {animal_name.upper()} kaçtı!")
         
         await self.highrise.chat(result_msg)
 
@@ -260,15 +264,33 @@ Takılan itemler hayvanın gücünü artırır
                 return
             
             zoo_text = "🦁 HAYVAN KOLEKSİYONUNUZ 🦁\n\n"
-            total_power = 0
+            team_power = 0
             
             for animal_name, count in user_data["animals"].items():
                 animal_power = animals[animal_name]["power"]
                 sell_price = int(animal_power * 1.5)
-                total_power += animal_power * count
-                zoo_text += f"🐾 {animal_name.title()}: {count}x ({sell_price} puan)\n"
+                
+                # Hayvan takımda mı ve item takılmış mı kontrol et
+                if animal_name in user_data.get("team", []):
+                    total_animal_power = self.calculate_animal_power(user_data, animal_name)
+                    team_power += total_animal_power
+                    
+                    equipped_info = ""
+                    if "equipped_items" in user_data and animal_name in user_data["equipped_items"]:
+                        items = user_data["equipped_items"][animal_name]
+                        if items:
+                            item_powers = []
+                            for item in items:
+                                if item in market_items:
+                                    item_powers.append(f"{item} (+{market_items[item]['power_boost']})")
+                            if item_powers:
+                                equipped_info = f" [🛡️ {', '.join(item_powers)}]"
+                    
+                    zoo_text += f"🐾 {animal_name.title()}: {count}x ({sell_price} puan){equipped_info}\n"
+                else:
+                    zoo_text += f"🐾 {animal_name.title()}: {count}x ({sell_price} puan)\n"
             
-            zoo_text += f"\n💪 Toplam güç: {total_power}\n"
+            zoo_text += f"\n💪 Takım gücü: {team_power}\n"
             zoo_text += f"👥 Takım: {', '.join(user_data['team']) if user_data['team'] else 'Boş'}\n\n"
             zoo_text += "📝 Komutlar:\n"
             zoo_text += "!zoo ekle [hayvan] - Takıma ekle\n"
@@ -327,7 +349,7 @@ Takılan itemler hayvanın gücünü artırır
                     return
                 
                 animal_power = animals[animal_name]["power"]
-                sell_price = animal_power * 1.5 * amount
+                sell_price = int(animal_power * 1.5 * amount)
                 
                 user_data["animals"][animal_name] -= amount
                 if user_data["animals"][animal_name] <= 0:
@@ -335,9 +357,9 @@ Takılan itemler hayvanın gücünü artırır
                     if animal_name in user_data["team"]:
                         user_data["team"].remove(animal_name)
                 
-                user_data["points"] += int(sell_price)
+                user_data["points"] += sell_price
                 self.save_data()
-                await self.send_whisper_chunked(user.id, f"💰 {amount}x {animal_name.title()} {int(sell_price)} puana satıldı!")
+                await self.send_whisper_chunked(user.id, f"💰 {amount}x {animal_name.title()} {sell_price} puana satıldı!")
 
     async def market_command(self, user: User, message: str):
         """Market komutu"""
@@ -751,9 +773,19 @@ Takılan itemler hayvanın gücünü artırır
         # Evliliği aktif yap
         self.data["marriages"][marriage_to_accept]["status"] = "active"
         
-        # Her iki kullanıcının da divorced durumunu temizle
+        # Her iki kullanıcının da divorced durumunu temizle ve yüzük sil
         for uid, data in self.data["users"].items():
-            if data.get("username", "").lower() in [proposer_username.lower(), user.username.lower()]:
+            if data.get("username", "").lower() == proposer_username.lower():
+                if "divorced" in data:
+                    del data["divorced"]
+                # Yüzük sil
+                for ring in list(rings.keys()):
+                    if ring in data.get("items", {}) and data["items"][ring] > 0:
+                        data["items"][ring] -= 1
+                        if data["items"][ring] <= 0:
+                            del data["items"][ring]
+                        break
+            elif data.get("username", "").lower() == user.username.lower():
                 if "divorced" in data:
                     del data["divorced"]
         
@@ -770,21 +802,30 @@ Takılan itemler hayvanın gücünü artırır
             return
         
         inventory_text = "🎒 ÇANTANIZ 🎒\n\n"
-        for item_name, count in user_data["items"].items():
-            item_data = None
-            # Item türünü bul
-            if item_name in market_items:
-                item_data = market_items[item_name]
-            elif item_name in rings:
-                item_data = rings[item_name]
-            
-            if item_data:
-                inventory_text += f"🛡️ {item_name.title()}: {count}x\n"
-                if "power_boost" in item_data:
-                    inventory_text += f"   Güç bonusu: +{item_data['power_boost']}\n"
-                inventory_text += f"   {item_data['description']}\n\n"
+        has_items = False
         
-        inventory_text += "💡 Kullanım: !tak [item] [hayvan]"
+        for item_name, count in user_data["items"].items():
+            if count > 0:  # Sadece 0'dan fazla olan itemleri göster
+                has_items = True
+                item_data = None
+                # Item türünü bul
+                if item_name in market_items:
+                    item_data = market_items[item_name]
+                elif item_name in rings:
+                    item_data = rings[item_name]
+                
+                if item_data:
+                    sell_price = int(item_data["price"] * 0.7)
+                    inventory_text += f"🛡️ {item_name.title()}: {count}x (Satış: {sell_price})\n"
+                    if "power_boost" in item_data:
+                        inventory_text += f"   Güç bonusu: +{item_data['power_boost']}\n"
+                    inventory_text += f"   {item_data['description']}\n\n"
+        
+        if not has_items:
+            await self.send_whisper_chunked(user.id, "🎒 Çantanız boş! Market'ten item satın alabilirsiniz.")
+            return
+        
+        inventory_text += "💡 Kullanım: !tak [item] [hayvan] | !sat [item]"
         await self.send_whisper_chunked(user.id, inventory_text)
 
     async def equip_item_command(self, user: User, message: str):
@@ -828,6 +869,42 @@ Takılan itemler hayvanın gücünü artırır
         
         self.save_data()
         await self.send_whisper_chunked(user.id, f"✅ {item_name.title()} {animal_name.title()} hayvanına takıldı!")
+
+    async def sell_item_command(self, user: User, message: str):
+        """Item satma komutu"""
+        parts = message.split()
+        if len(parts) < 2:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !sat [item]\nÖrnek: !sat kılıç")
+            return
+        
+        user_data = self.get_user_data(user.id)
+        item_name = " ".join(parts[1:]).lower()
+        
+        # Item kontrolü
+        if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
+            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} itemin yok!")
+            return
+        
+        # Fiyat hesaplama (%70 geri alma)
+        sell_price = 0
+        if item_name in market_items:
+            sell_price = int(market_items[item_name]["price"] * 0.7)
+        elif item_name in rings:
+            sell_price = int(rings[item_name]["price"] * 0.7)
+        
+        if sell_price <= 0:
+            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} satılamaz!")
+            return
+        
+        # Item sat
+        user_data["items"][item_name] -= 1
+        if user_data["items"][item_name] <= 0:
+            del user_data["items"][item_name]
+        
+        user_data["points"] += sell_price
+        self.save_data()
+        
+        await self.send_whisper_chunked(user.id, f"💰 {item_name.title()} {sell_price} puana satıldı!")
 
     def calculate_animal_power(self, user_data, animal_name):
         """Hayvanın toplam gücünü hesapla (item bonusları dahil)"""
@@ -913,7 +990,7 @@ Takılan itemler hayvanın gücünü artırır
         
         # Düello isteğini bul
         duel_to_accept = None
-        for duel_id, duel in self.duel_requests.items():
+        for duel_id, duel in list(self.duel_requests.items()):
             if (duel["target"].lower() == user.username.lower() and 
                 duel["challenger"].lower() == challenger_username.lower()):
                 duel_to_accept = duel_id
