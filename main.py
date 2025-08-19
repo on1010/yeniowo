@@ -68,7 +68,7 @@ class Bot(BaseBot):
             await self.highrise.teleport(session_metadata.user_id, self.bot_position)
         else:
             await self.highrise.teleport(session_metadata.user_id, Position(9.0, 0.25, 0.5, "FrontRight"))
-        
+
         # Otomatik bilgi mesajları görevini başlat
         asyncio.create_task(self.auto_info_messages())
 
@@ -181,11 +181,11 @@ Takılan itemler hayvanın gücünü artırır
             await self.duel_command(user, message)
 
         # Düello kabul etme
-        elif message_lower.startswith("!kabul") and not message_lower.startswith("!kabul_et"):
+        elif message_lower.startswith("!düello_kabul"):
             await self.accept_duel(user, message)
 
         # Düello reddetme
-        elif message_lower.startswith("!red"):
+        elif message_lower.startswith("!düello_red"):
             await self.reject_duel(user, message)
 
         # Düello saldırı/savunma
@@ -345,7 +345,7 @@ Takılan itemler hayvanın gücünü artırır
                 # Miktar kontrolü
                 amount = 1
                 animal_parts = parts[2:]
-                
+
                 # Son kısmın sayı olup olmadığını kontrol et
                 if len(animal_parts) > 1:
                     try:
@@ -1146,7 +1146,11 @@ Takılan itemler hayvanın gücünü artırır
             result_msg += f"\n💀 {defending_animal.title()} öldü!"
             del defender["team"][defending_animal]
 
-        await self.highrise.chat(result_msg)
+        # Düello aksiyonlarını her iki oyuncuya da fısılda
+        duel = self.active_duels[duel_id]
+        await self.send_whisper_chunked(duel["challenger"]["user_id"], result_msg)
+        await self.send_whisper_chunked(duel["target"]["user_id"], result_msg)
+
 
         # Düello bitti mi kontrol et
         if not defender["team"]:
@@ -1158,7 +1162,9 @@ Takılan itemler hayvanın gücünü artırır
         """Savunma işleme"""
         duel = self.active_duels[duel_id]
 
-        await self.highrise.chat(f"🛡️ {defender_username} savunmaya geçti! Bir sonraki tura %25 daha az hasar alacak.")
+        result_msg = f"🛡️ {defender_username} savunmaya geçti! Bir sonraki tura %25 daha az hasar alacak."
+        await self.send_whisper_chunked(duel["challenger"]["user_id"], result_msg)
+        await self.send_whisper_chunked(duel["target"]["user_id"], result_msg)
 
         # Turn değiştir
         await self.switch_turn(duel_id)
@@ -1217,7 +1223,7 @@ Takılan itemler hayvanın gücünü artırır
             "🎯 Takımınızda maksimum 5 hayvan bulunabilir!",
             "⏰ Avlanma 2 dakikada bir yapılabilir!"
         ]
-        
+
         while True:
             await asyncio.sleep(50)  # 50 saniye bekle
             try:
