@@ -22,6 +22,7 @@ class Bot(BaseBot):
         self.divorce_requests = {}  # Boşanma istekleri
         self.active_duels = {}  # Aktif düellolar
         self.duel_requests = {}  # Düello istekleri
+        self.duel_cooldowns = {}  # Düello cooldown'ları
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -934,6 +935,21 @@ Takılan itemler hayvanın gücünü artırır
             await self.send_whisper_chunked(user.id, "❌ Kullanım: !düello @kullanıcı [puan]\nÖrnek: !düello @Asterace 500")
             return
 
+        # Aktif düello kontrolü
+        if self.active_duels:
+            await self.send_whisper_chunked(user.id, "❌ Şu anda başka bir düello devam ediyor! Lütfen bekleyin.")
+            return
+
+        # Cooldown kontrolü
+        current_time = time.time()
+        if user.id in self.duel_cooldowns:
+            time_left = 300 - (current_time - self.duel_cooldowns[user.id])  # 5 dakika = 300 saniye
+            if time_left > 0:
+                minutes = int(time_left // 60)
+                seconds = int(time_left % 60)
+                await self.send_whisper_chunked(user.id, f"⏰ Henüz düello yapamazsınız! {minutes}:{seconds:02d} bekleyin.")
+                return
+
         target_username = parts[1].replace("@", "")
         try:
             bet_amount = int(parts[2])
@@ -1146,10 +1162,7 @@ Takılan itemler hayvanın gücünü artırır
             result_msg += f"\n💀 {defending_animal.title()} öldü!"
             del defender["team"][defending_animal]
 
-        # Düello aksiyonlarını her iki oyuncuya da fısılda
-        duel = self.active_duels[duel_id]
-        await self.send_whisper_chunked(duel["challenger"]["user_id"], result_msg)
-        await self.send_whisper_chunked(duel["target"]["user_id"], result_msg)
+        await self.highrise.chat(result_msg)
 
 
         # Düello bitti mi kontrol et
@@ -1163,8 +1176,7 @@ Takılan itemler hayvanın gücünü artırır
         duel = self.active_duels[duel_id]
 
         result_msg = f"🛡️ {defender_username} savunmaya geçti! Bir sonraki tura %25 daha az hasar alacak."
-        await self.send_whisper_chunked(duel["challenger"]["user_id"], result_msg)
-        await self.send_whisper_chunked(duel["target"]["user_id"], result_msg)
+        await self.highrise.chat(result_msg)
 
         # Turn değiştir
         await self.switch_turn(duel_id)
@@ -1187,6 +1199,11 @@ Takılan itemler hayvanın gücünü artırır
         """Düello bitirme"""
         duel = self.active_duels[duel_id]
         loser_username = duel["target"]["username"] if winner_username == duel["challenger"]["username"] else duel["challenger"]["username"]
+
+        # Cooldown'ları başlat
+        current_time = time.time()
+        self.duel_cooldowns[duel["challenger"]["user_id"]] = current_time
+        self.duel_cooldowns[duel["target"]["user_id"]] = current_time
 
         # Puanları güncelle
         for uid, data in self.data["users"].items():
