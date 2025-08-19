@@ -1,27 +1,30 @@
 {
   "users": {
     "675f21fcecbfd6b18c0474f3": {
-      "points": 408,
+      "points": 9999500492,
       "animals": {
         "domuz": 2,
         "kurt": 1,
         "aslan": 1,
         "bizon": 2,
         "koyun": 1,
-        "tavuk": 3,
+        "tavuk": 2,
         "jaguar": 1,
-        "inek": 1,
         "ördek": 1,
         "bufalo": 1,
-        "kartal": 1
+        "kartal": 1,
+        "fil": 1
       },
       "items": {},
-      "title": "çırak",
+      "title": "kral",
       "gender": "male",
-      "team": []
+      "team": [
+        "bizon"
+      ],
+      "username": "Atknz"
     },
     "63f218345990fedcddc400b1": {
-      "points": 918,
+      "points": 936,
       "animals": {
         "gergedan": 1,
         "puma": 2,
@@ -31,18 +34,19 @@
         "ördek": 1,
         "köpek": 2,
         "moose": 1,
-        "tavuk": 1,
         "keçi": 1,
         "koyun": 1,
         "griffin": 1,
-        "tavşan": 2,
-        "domuz": 1,
         "çita": 1
       },
       "items": {},
       "title": "çırak",
       "gender": "male",
-      "team": []
+      "team": [
+        "griffin",
+        "quetzalcoatl"
+      ],
+      "username": "Asterace"
     },
     "63187f0bbc9ba12bd6e89216": {
       "points": 1538,
@@ -74,6 +78,27 @@
       "title": "çırak",
       "gender": "female",
       "team": []
+    },
+    "673224ffb1b3db643e6a42f8": {
+      "points": 46,
+      "animals": {
+        "köpek": 1,
+        "çita": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Mercyll"
+    },
+    "6702ccdf392b1b75bf02000b": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "ZIZI_Cutie"
     }
   },
   "marriages": {}
