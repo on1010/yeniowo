@@ -68,6 +68,9 @@ class Bot(BaseBot):
             await self.highrise.teleport(session_metadata.user_id, self.bot_position)
         else:
             await self.highrise.teleport(session_metadata.user_id, Position(9.0, 0.25, 0.5, "FrontRight"))
+        
+        # Otomatik bilgi mesajları görevini başlat
+        asyncio.create_task(self.auto_info_messages())
 
     async def on_user_join(self, user: User, position: Position | AnchorPosition) -> None:
         user_data = self.get_user_data(user.id)
@@ -178,7 +181,7 @@ Takılan itemler hayvanın gücünü artırır
             await self.duel_command(user, message)
 
         # Düello kabul etme
-        elif message_lower.startswith("!kabul"):
+        elif message_lower.startswith("!kabul") and not message_lower.startswith("!kabul_et"):
             await self.accept_duel(user, message)
 
         # Düello reddetme
@@ -341,12 +344,17 @@ Takılan itemler hayvanın gücünü artırır
             elif action == "sat":
                 # Miktar kontrolü
                 amount = 1
-                if len(parts) >= 4:
+                animal_parts = parts[2:]
+                
+                # Son kısmın sayı olup olmadığını kontrol et
+                if len(animal_parts) > 1:
                     try:
-                        amount = int(parts[3])
+                        amount = int(animal_parts[-1])
+                        animal_name = " ".join(animal_parts[:-1]).lower()
                     except ValueError:
-                        await self.send_whisper_chunked(user.id, "❌ Geçerli bir miktar girin!")
-                        return
+                        animal_name = " ".join(animal_parts).lower()
+                else:
+                    animal_name = " ".join(animal_parts).lower()
 
                 if animal_name not in user_data["animals"] or user_data["animals"][animal_name] < amount:
                     await self.send_whisper_chunked(user.id, f"❌ Yeterli {animal_name.title()} hayvanınız yok! (Sahip olduğunuz: {user_data['animals'].get(animal_name, 0)})")
@@ -686,13 +694,9 @@ Takılan itemler hayvanın gücünü artırır
                     # Bot pozisyonunu kaydet
                     self.bot_position = user_position
 
-                    # Bot ID'sini al ve teleport et
-                    room_users = await self.highrise.get_room_users()
-                    bot_user_id = None
-                    for room_user in room_users.content:
-                        if room_user[0].username == "huntingbot":  # Bot username'i
-                            bot_user_id = room_user[0].id
-                            break
+                    # Session metadata üzerinden bot ID'sini al
+                    session = await self.highrise.get_session()
+                    bot_user_id = session.user_id
 
                     if bot_user_id:
                         await self.highrise.teleport(bot_user_id, user_position)
@@ -1198,6 +1202,29 @@ Takılan itemler hayvanın gücünü artırır
 
         await self.end_duel(duel_id, winner_username)
         await self.highrise.chat(f"⏰ {timeout_username} zaman aşımına uğradı! Düello kaybetti.")
+
+    async def auto_info_messages(self):
+        """50 saniyede bir otomatik bilgi mesajları gönder"""
+        info_messages = [
+            "🎮 !yardım yazarak tüm komutları görebilirsiniz!",
+            "🏹 !av komutu ile avlanıp hayvan toplayabilirsiniz!",
+            "🦁 !zoo komutu ile hayvan koleksiyonunuzu yönetebilirsiniz!",
+            "⚔️ !düello komutu ile diğer oyuncularla düello yapabilirsiniz!",
+            "💍 !market yüzük ile evlilik yüzüğü satın alabilirsiniz!",
+            "👑 !market ünvan ile farklı ünvanlar satın alabilirsiniz!",
+            "🛡️ !çanta ile itemlerinizi görüp hayvanlarınıza takabilirsiniz!",
+            "💰 Hayvanları satsanız da takımınızdan çıkararak satmayı unutmayın!",
+            "🎯 Takımınızda maksimum 5 hayvan bulunabilir!",
+            "⏰ Avlanma 2 dakikada bir yapılabilir!"
+        ]
+        
+        while True:
+            await asyncio.sleep(50)  # 50 saniye bekle
+            try:
+                message = random.choice(info_messages)
+                await self.highrise.chat(f"💡 {message}")
+            except Exception:
+                pass  # Hata durumunda devam et
 
     async def send_whisper_chunked(self, user_id: str, message: str):
         """Mesajı parçalara bölerek fısılda"""
