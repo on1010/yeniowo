@@ -74,12 +74,12 @@ market_items = {
     "kılıç": {"price": 100, "power_boost": 10, "description": "Hayvanınıza +10 güç verir"},
     "zırh": {"price": 150, "power_boost": 15, "description": "Hayvanınıza +15 güç verir"},
     "kalkan": {"price": 80, "power_boost": 8, "description": "Hayvanınıza +8 güç verir"},
-    "büyü kitabı": {"price": 200, "power_boost": 20, "description": "Hayvanınıza +20 güç verir"},
-    "ejder kalbi": {"price": 500, "power_boost": 50, "description": "Hayvanınıza +50 güç verir"},
-    "altın kolye": {"price": 300, "power_boost": 25, "description": "Hayvanınıza +25 güç verir"},
+    "büyü_kitabı": {"price": 200, "power_boost": 20, "description": "Hayvanınıza +20 güç verir"},
+    "ejder_kalbi": {"price": 500, "power_boost": 50, "description": "Hayvanınıza +50 güç verir"},
+    "altın_kolye": {"price": 300, "power_boost": 25, "description": "Hayvanınıza +25 güç verir"},
     "kristal": {"price": 250, "power_boost": 22, "description": "Hayvanınıza +22 güç verir"},
-    "rune taşı": {"price": 180, "power_boost": 18, "description": "Hayvanınıza +18 güç verir"},
-    "şifa iksiri": {"price": 120, "power_boost": 12, "description": "Hayvanınıza +12 güç verir"},
+    "rune_taşı": {"price": 180, "power_boost": 18, "description": "Hayvanınıza +18 güç verir"},
+    "şifa_iksiri": {"price": 120, "power_boost": 12, "description": "Hayvanınıza +12 güç verir"},
     "hız ayakkabısı": {"price": 90, "power_boost": 9, "description": "Hayvanınıza +9 güç verir"}
 }
 
