@@ -1,7 +1,7 @@
 {
   "users": {
     "675f21fcecbfd6b18c0474f3": {
-      "points": 252,
+      "points": 290,
       "animals": {
         "kurt": 1,
         "aslan": 1,
@@ -12,7 +12,7 @@
         "fil": 1,
         "gergedan": 1,
         "puma": 1,
-        "çita": 1,
+        "çita": 2,
         "fare": 1,
         "domuz": 1,
         "orangutan": 1,
@@ -37,11 +37,11 @@
       "divorced": true
     },
     "63f218345990fedcddc400b1": {
-      "points": 6294,
+      "points": 11330,
       "animals": {
         "gergedan": 1,
         "puma": 2,
-        "kurt": 1,
+        "kurt": 2,
         "quetzalcoatl": 1,
         "kartal": 2,
         "ördek": 1,
@@ -113,13 +113,14 @@
       "username": "naz_isteyaw"
     },
     "673224ffb1b3db643e6a42f8": {
-      "points": 9444,
+      "points": 4478,
       "animals": {
         "hipopotam": 1,
         "pegasus": 1,
         "tavşan": 1,
         "kurt": 1,
-        "tavuk": 1
+        "tavuk": 1,
+        "puma": 1
       },
       "items": {
         "gümüş yüzük": 1
@@ -233,6 +234,753 @@
       "gender": "male",
       "team": [],
       "username": "elixry"
+    },
+    "673a17233dba403d6bd650ee": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "_zenji_"
+    },
+    "635e5410c50188a4c9a7cf13": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "oliviakill"
+    },
+    "685fc796e421e72e8a35f25d": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Natalia.ss"
+    },
+    "689c579b89402b5c02699526": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "kinzbot"
+    },
+    "6776c69753ee29443f013009": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "seimi._"
+    },
+    "5f3811f5b3a0cd6a3b54a1f9": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "_Moonlight_21"
+    },
+    "63a369c2411fe6937102cb92": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "theduckinthebuck"
+    },
+    "686395ff49731cbd4c0c30c2": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Blue_berry2025"
+    },
+    "62ba08c08c66f7e129247dc3": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "kawaii_irem"
+    },
+    "686e80dddaabe7be60f4e7b6": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Valtriam"
+    },
+    "689c986e475837a2d4ddb68c": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Real_Miro"
+    },
+    "67a869adb6de32d2a1eea036": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "The_Ecee2"
+    },
+    "6606bbba0fbbb6aaea164389": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "beautyx_"
+    },
+    "673878a6b646bf9701aff9f4": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Bugi02"
+    },
+    "67ebd882b8cf9a561457f275": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "TiebreakerForbidden"
+    },
+    "6893259f86fa2048127b92f1": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "kedi_iste"
+    },
+    "687aa7add9a9ca25f32d9e79": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "kedaix"
+    },
+    "6875f6beed1a1c4dab01bc96": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Hernuelll"
+    },
+    "63939c4b1011808ad2ce3a3d": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "XxchearxX"
+    },
+    "648997438401350d387a6746": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "yeter_artist"
+    },
+    "67379c5cd7352abfc0303417": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Q.U.A.R.E.S.M.A"
+    },
+    "6738bd3c0073692fdb33a190": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "bbasaks"
+    },
+    "683f0933de35044c719682bf": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "R_Queenn"
+    },
+    "689daa61475837a2d4dff565": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "lvcb5"
+    },
+    "6891c1c100df787353f00b4a": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "_ezlem_"
+    },
+    "6868b401c82aa7bbb87a997b": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Nermin_______"
+    },
+    "6860e7d4b176d5af924705bd": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "N.U.Rq"
+    },
+    "6875f867b1c6f0c577ea5b78": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "SunriseGlut"
+    },
+    "6645e1bd2bc0ed585057fa53": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "nermin18._"
+    },
+    "6880b8f18d4f6c5b1435fea2": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Only_E08"
+    },
+    "63d02160666547598e1fad76": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "_samel_47"
+    },
+    "67fbcea4412bb553c6f66410": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "cicibebe312"
+    },
+    "65b0308128de20e47a77fca6": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "duruyumx"
+    },
+    "686f82a1d1a4d0fbd1b4208f": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "damla094"
+    },
+    "65358617a50e896e3f20284d": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "XxTilki"
+    },
+    "68667fac6fbb48d2abf9cdaa": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Aska_carem_yok"
+    },
+    "66d6dd3eb0f62759f048b2b2": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Nefha2"
+    },
+    "65aaaef77fa7c7720ab177f2": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Yuna_berrys"
+    },
+    "65d794acc4af78cbde59a640": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "_beroymusum_"
+    },
+    "644aad07877fc6c59aac5040": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "snow__drop"
+    },
+    "68907facb31cbf43247d0352": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "_sara__ea"
+    },
+    "62d9ace64a59338ba3a8e7b6": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "sonesekbukucu"
+    },
+    "67d025b0145f61a7f368ef76": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Qlwzly_"
+    },
+    "68713f7dc024f785eba4926e": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Nehirr_00"
+    },
+    "68698a1fc82aa7bbb87d0226": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "irem_misim"
+    },
+    "674df5ed994331dd8fad4c1b": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "___samell___"
+    },
+    "683bfaa3a0a91c1433d9cfba": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Elzemm_"
+    },
+    "660a6f18bcbc14ddb387a146": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "ILorielle"
+    },
+    "67da0149b048c7975c9b1ab8": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "lHardWass"
+    },
+    "6882338e8bef1696fbdf8fe8": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "IVessia"
+    },
+    "688113f988f8515795d937df": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Niyonaa"
+    },
+    "64c0e72c6273a3088a0c4b18": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "ben_isil"
+    },
+    "6880df735a01742222c904cb": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Stupid.Wer"
+    },
+    "63dbf394b7496fc8b300101f": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "ceylinn_13"
+    },
+    "62cd660b9d58c7fb041cdb64": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Stardust._.t"
+    },
+    "63d50b1424c2b6466b955a22": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Zubzuz"
+    },
+    "689997349aa784fdd3171c4e": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Elaa.33"
+    },
+    "689f49c4e0fd12f5b177439a": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "WEXENIAA"
+    },
+    "65e4a38f68eb76b5a7885971": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Durum_Ekmek"
+    },
+    "676c3d71af7ed6b1d23fccdf": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Xweelvim"
+    },
+    "6585db389b8ac2cdc7d1f912": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Its_H4ZARD"
+    },
+    "68890b6121d7be579bfe1f9d": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "R2_r"
+    },
+    "65875ff3d10d55d0f961c5bf": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Ca7shx"
+    },
+    "653f8411613a0888e368c956": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "lanAcelya"
+    },
+    "6876c8401278efe01300ffd4": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "zikorris"
+    },
+    "687cd3170d021031ea1e30d9": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "hrazl"
+    },
+    "688fb7eebfd3738c3fffa77c": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Elay05"
+    },
+    "68a2dd8a223ab41d3e73c8a5": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "x_xasay_x"
+    },
+    "687f5fcc79d9a27311409dad": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "laib5"
+    },
+    "64f9d1e7165e66ae10c65860": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Hat_s_Chuuya"
+    },
+    "6494a1b45e671d361ae8d7ac": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "tatlirmis1"
+    },
+    "685c4b9be27740fdd26aebe0": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Lamo1ONLY"
+    },
+    "68401d0e8e31c6bfea2f37ee": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "kitoki27"
+    },
+    "63a979fb048e2d60922340c9": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "zehra_mk26"
+    },
+    "641f49208ecdd35df07a3d23": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Melisa123423"
+    },
+    "6863221f15f37a1d4c64e248": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "esref__tek"
+    },
+    "6824b634165ef88e44599bb7": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Musa.xx01"
+    },
+    "675edf60351a8edae5e488c9": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "zenji_HEROX"
+    },
+    "61168e2830e2986b0a6d0985": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "_adelia_"
+    },
+    "67b5cf05481d4e69fdd0f634": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "beroofss"
+    },
+    "67d19e6466f47dce81b2c3ac": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "lecrin"
+    },
+    "6851e06e5be6ad8677bbf026": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "My_Demon_10"
+    },
+    "68781b9b1278efe013051208": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "hadikalkkardesim"
     }
   },
   "marriages": {

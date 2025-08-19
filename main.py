@@ -68,7 +68,7 @@ class Bot(BaseBot):
         if self.bot_position:
             await self.highrise.teleport(session_metadata.user_id, self.bot_position)
         else:
-            await self.highrise.teleport(session_metadata.user_id, Position(9.0, 0.25, 0.5, "FrontRight"))
+            await self.highrise.teleport(session_metadata.user_id, Position(16.5, 0.0, 2.5, "FrontRight"))
 
         # Otomatik bilgi mesajları görevini başlat
         asyncio.create_task(self.auto_info_messages())
@@ -79,7 +79,7 @@ class Bot(BaseBot):
         self.save_data()
 
         formatted_name = self.format_user_title(user.username, user_data)
-        welcome_msg = f"✨ Hoş geldiniz {formatted_name}! ✨\n🎮 Avlanmaya hazır mısınız?"
+        welcome_msg = f"✨ Hoş geldiniz {formatted_name}! ✨\n🏹 Avlanmaya hazır mısınız?"
         await self.highrise.chat(welcome_msg)
 
     async def on_chat(self, user: User, message: str) -> None:
@@ -1289,7 +1289,7 @@ Takılan itemler hayvanın gücünü artırır
         """Bilgi komutu"""
         info_text = """
         💡 BOT BİLGİLERİ 💡
-        Bu bot, Highrise platformunda kullanılan bir sohbet botudur.
+        Bu bot, @Atknz tarafından kodlanmış owo tarzı avcılık oyunu botudur.
         Temel özellikleri şunlardır:
         - Hayvan avlama ve toplama sistemi
         - Takım yönetimi ve hayvanlara item takma
@@ -1320,8 +1320,8 @@ class WebServer():
         t.start()
 
 class RunBot():
-    room_id = "675f21fcecbfd6b18c0474f3"
-    bot_token = "de29bb353e3d2be63f50157cb3d6c857bfc6ab46bb21b53451d903e015f76831"
+    room_id = "685fe9208ab075915779c70e"
+    bot_token = "96ecd496bcd8e8b3e75f54c9598dee120bb1cb0e28f8e7bcba0fc9ba274679dd"
     bot_file = "main"
     bot_class = "Bot"
 
