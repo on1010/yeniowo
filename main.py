@@ -20,6 +20,7 @@ class Bot(BaseBot):
         self.admins = ["Atknz"]  # Admin listesi
         self.hunt_cooldowns = {}  # Avlanma süreleri
         self.bot_position = None  # Bot pozisyonu
+        self.divorce_requests = {}  # Boşanma istekleri
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -85,9 +86,9 @@ class Bot(BaseBot):
         # Yardım komutu
         if message_lower == "!yardım" or message_lower == "!help":
             help_text = """🎮 OYUN KOMUTLARI 🎮
-!av - Avlanmaya çık
+!av - Avlanmaya çık (2 dakika cooldown)
 !zoo - Hayvan koleksiyonunu görüntüle
-!zoo ekle [hayvan] - Takıma hayvan ekle
+!zoo ekle [hayvan] - Takıma hayvan ekle (max 5)
 !zoo çıkar [hayvan] - Takımdan hayvan çıkar
 !zoo sat [hayvan] - Hayvan sat
 !market - Market sistemini göster
@@ -98,7 +99,12 @@ class Bot(BaseBot):
 !profil - Profilini görüntüle
 !profil @kullanıcı - Başkasının profilini gör
 !evlen @kullanıcı - Evlenme teklifi et
+!ayrıl - Eşinizden boşanın
 !cinsiyet erkek/kadın - Cinsiyetini ayarla
+
+💡 İTEMLER NASIL KULLANILIR?
+Satın aldığınız itemler otomatik olarak takımınızdaki hayvanların gücünü artırır. 
+Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
 
 📊 ADMIN KOMUTLARI (Sadece adminler)
 !admin_ekle @kullanıcı - Admin ekle
@@ -134,6 +140,14 @@ class Bot(BaseBot):
         # Evlenme komutu
         elif message_lower.startswith("!evlen"):
             await self.marriage_command(user, message)
+
+        # Boşanma komutu
+        elif message_lower == "!ayrıl":
+            await self.divorce_command(user)
+
+        # Boşanma onayı
+        elif message_lower.startswith("!evet") or message_lower.startswith("!hayır"):
+            await self.divorce_confirmation(user, message)
 
         # Admin komutları
         elif (message_lower.startswith("!admin_") or message_lower.startswith("!puan_") or message_lower == "!gell") and user.username in self.admins:
@@ -218,8 +232,9 @@ class Bot(BaseBot):
             
             for animal_name, count in user_data["animals"].items():
                 animal_power = animals[animal_name]["power"]
+                sell_price = int(animal_power * 1.5)
                 total_power += animal_power * count
-                zoo_text += f"🐾 {animal_name.title()}: {count}x (Güç: {animal_power})\n"
+                zoo_text += f"🐾 {animal_name.title()}: {count}x ({sell_price} puan)\n"
             
             zoo_text += f"\n💪 Toplam güç: {total_power}\n"
             zoo_text += f"👥 Takım: {', '.join(user_data['team']) if user_data['team'] else 'Boş'}\n\n"
@@ -363,6 +378,25 @@ class Bot(BaseBot):
             user_data["title"] = item_name
             self.save_data()
             await self.send_whisper_chunked(user.id, f"✅ {item_name.title()} ünvanını satın aldınız!")
+            
+        elif category == "yüzük":
+            if item_name not in rings:
+                await self.send_whisper_chunked(user.id, "❌ Bu yüzük bulunamadı!")
+                return
+            
+            ring_data = rings[item_name]
+            if user_data["points"] < ring_data["price"]:
+                await self.send_whisper_chunked(user.id, f"❌ Yeterli puanınız yok! Gerekli: {ring_data['price']}")
+                return
+            
+            user_data["points"] -= ring_data["price"]
+            if item_name in user_data["items"]:
+                user_data["items"][item_name] += 1
+            else:
+                user_data["items"][item_name] = 1
+            
+            self.save_data()
+            await self.send_whisper_chunked(user.id, f"✅ {item_name.title()} satın aldınız!")
 
     async def profile_command(self, user: User, message: str):
         """Profil komutu"""
@@ -398,14 +432,19 @@ class Bot(BaseBot):
         
         # Evlilik durumu
         married_to = None
+        is_divorced = target_data.get("divorced", False)
+        
         for marriage in self.data["marriages"].values():
-            if target_data.get("username") and target_data["username"].lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()]:
+            if (target_data.get("username") and target_data["username"].lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()] 
+                and marriage.get("status") == "active"):
                 partner = marriage["user2"] if marriage["user1"].lower() == target_data["username"].lower() else marriage["user1"]
                 married_to = partner
                 break
         
         if married_to:
             profile_text += f"💕 Evli: {married_to}\n"
+        elif is_divorced:
+            profile_text += f"💕 Evli: Dul\n"
         else:
             profile_text += f"💕 Evli: Hayır\n"
         
@@ -479,6 +518,73 @@ class Bot(BaseBot):
         
         await self.highrise.chat(f"💍 {user.username}, {target_username} kullanıcısına evlenme teklifi etti!\n{target_username}, kabul etmek için !kabul_et {user.username} yazın!")
 
+    async def divorce_command(self, user: User):
+        """Boşanma komutu"""
+        user_data = self.get_user_data(user.id)
+        
+        # Evli mi kontrol et
+        married_to = None
+        marriage_id = None
+        for mid, marriage in self.data["marriages"].items():
+            if (user.username.lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()] 
+                and marriage.get("status") == "active"):
+                partner = marriage["user2"] if marriage["user1"].lower() == user.username.lower() else marriage["user1"]
+                married_to = partner
+                marriage_id = mid
+                break
+        
+        if not married_to:
+            await self.send_whisper_chunked(user.id, "❌ Evli değilsiniz!")
+            return
+        
+        # Boşanma onayı iste
+        if not hasattr(self, 'divorce_requests'):
+            self.divorce_requests = {}
+        
+        self.divorce_requests[user.id] = {
+            "partner": married_to,
+            "marriage_id": marriage_id,
+            "timestamp": time.time()
+        }
+        
+        await self.send_whisper_chunked(user.id, f"💔 {married_to} ile boşanmak istediğinizden emin misiniz?\n!evet veya !hayır yazın.")
+
+    async def divorce_confirmation(self, user: User, message: str):
+        """Boşanma onayı"""
+        if not hasattr(self, 'divorce_requests') or user.id not in self.divorce_requests:
+            return
+        
+        divorce_req = self.divorce_requests[user.id]
+        
+        # 5 dakika timeout
+        if time.time() - divorce_req["timestamp"] > 300:
+            del self.divorce_requests[user.id]
+            await self.send_whisper_chunked(user.id, "❌ Boşanma isteği zaman aşımına uğradı!")
+            return
+        
+        if message.lower().startswith("!evet"):
+            # Boşanmayı gerçekleştir
+            marriage_id = divorce_req["marriage_id"]
+            partner_name = divorce_req["partner"]
+            
+            # Evliliği pasif yap
+            self.data["marriages"][marriage_id]["status"] = "divorced"
+            
+            # Her iki kullanıcıyı da dul olarak işaretle
+            for uid, data in self.data["users"].items():
+                if data.get("username", "").lower() in [user.username.lower(), partner_name.lower()]:
+                    data["divorced"] = True
+            
+            self.save_data()
+            del self.divorce_requests[user.id]
+            
+            await self.send_whisper_chunked(user.id, f"💔 {partner_name} ile boşandınız!")
+            await self.highrise.chat(f"💔 {user.username} ve {partner_name} boşandı!")
+            
+        elif message.lower().startswith("!hayır"):
+            del self.divorce_requests[user.id]
+            await self.send_whisper_chunked(user.id, "❤️ Boşanma iptal edildi!")
+
     async def admin_commands(self, user: User, message: str):
         """Admin komutları"""
         parts = message.split()
@@ -494,19 +600,18 @@ class Bot(BaseBot):
                         break
                 
                 if user_position:
-                    # Bot pozisyonunu kaydet ve teleport et
+                    # Bot pozisyonunu kaydet
                     self.bot_position = user_position
-                    bot_user = await self.highrise.get_room_users()
-                    for room_user in bot_user.content:
-                        if room_user[0].username == "Avcı Bot":  # Bot adınızı buraya yazın
-                            await self.highrise.teleport(room_user[0].id, user_position)
-                            break
+                    
+                    # Botun kendi session_id'sini kullanarak teleport et
+                    session_metadata = await self.highrise.get_session_metadata()
+                    await self.highrise.teleport(session_metadata.user_id, user_position)
                     
                     await self.send_whisper_chunked(user.id, "✅ Yanınıza geldim!")
                 else:
                     await self.send_whisper_chunked(user.id, "❌ Pozisyonunuz alınamadı!")
             except Exception as e:
-                await self.send_whisper_chunked(user.id, "❌ Teleport edilemedi!")
+                await self.send_whisper_chunked(user.id, f"❌ Teleport edilemedi: {str(e)}")
                 
         elif message.lower().startswith("!admin_ekle") and len(parts) >= 2:
             target_user = parts[1].replace("@", "")
