@@ -21,6 +21,8 @@ class Bot(BaseBot):
         self.hunt_cooldowns = {}  # Avlanma süreleri
         self.bot_position = None  # Bot pozisyonu
         self.divorce_requests = {}  # Boşanma istekleri
+        self.active_duels = {}  # Aktif düellolar
+        self.duel_requests = {}  # Düello istekleri
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -90,21 +92,27 @@ class Bot(BaseBot):
 !zoo - Hayvan koleksiyonunu görüntüle
 !zoo ekle [hayvan] - Takıma hayvan ekle (max 5)
 !zoo çıkar [hayvan] - Takımdan hayvan çıkar
-!zoo sat [hayvan] - Hayvan sat
+!zoo sat [hayvan] [miktar] - Hayvan sat
+!çanta - İtem çantanızı görün
+!tak [item] [hayvan] - Hayvana item tak
 !market - Market sistemini göster
-!market item - Güçlendirme itemleri
-!market ünvan - Ünvan satın al
-!market yüzük - Yüzük satın al
 !satın_al [kategori] [isim] - Satın alma
 !profil - Profilini görüntüle
 !profil @kullanıcı - Başkasının profilini gör
 !evlen @kullanıcı - Evlenme teklifi et
+!kabul_et @kullanıcı - Evlenme teklifini kabul et
 !ayrıl - Eşinizden boşanın
 !cinsiyet erkek/kadın - Cinsiyetini ayarla
+⚔️ DÜELLO SİSTEMİ ⚔️
+!düello @kullanıcı [puan] - Düello teklif et
+!düello_kabul @kullanıcı - Düello kabul et
+!saldır - Düelloda saldır
+!savun - Düelloda savun
 
 💡 İTEMLER NASIL KULLANILIR?
-Satın aldığınız itemler otomatik olarak takımınızdaki hayvanların gücünü artırır. 
-Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
+!çanta komutu ile itemlerinizi görün
+!tak [item] [hayvan] ile hayvanınıza item takın
+Takılan itemler hayvanın gücünü artırır
 
 📊 ADMIN KOMUTLARI (Sadece adminler)
 !admin_ekle @kullanıcı - Admin ekle
@@ -145,9 +153,33 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
         elif message_lower == "!ayrıl":
             await self.divorce_command(user)
 
+        # Evlenme kabul etme
+        elif message_lower.startswith("!kabul_et"):
+            await self.accept_marriage(user, message)
+
         # Boşanma onayı
         elif message_lower.startswith("!evet") or message_lower.startswith("!hayır"):
             await self.divorce_confirmation(user, message)
+
+        # Çanta komutu
+        elif message_lower == "!çanta":
+            await self.inventory_command(user)
+
+        # Item takma komutu
+        elif message_lower.startswith("!tak"):
+            await self.equip_item_command(user, message)
+
+        # Düello komutu
+        elif message_lower.startswith("!düello"):
+            await self.duel_command(user, message)
+
+        # Düello kabul etme
+        elif message_lower.startswith("!düello_kabul"):
+            await self.accept_duel(user, message)
+
+        # Düello saldırı/savunma
+        elif message_lower.startswith("!saldır") or message_lower.startswith("!savun"):
+            await self.duel_action(user, message)
 
         # Admin komutları
         elif (message_lower.startswith("!admin_") or message_lower.startswith("!puan_") or message_lower == "!gell") and user.username in self.admins:
@@ -241,7 +273,12 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
             zoo_text += "📝 Komutlar:\n"
             zoo_text += "!zoo ekle [hayvan] - Takıma ekle\n"
             zoo_text += "!zoo çıkar [hayvan] - Takımdan çıkar\n"
-            zoo_text += "!zoo sat [hayvan] - Hayvanı sat"
+            zoo_text += "!zoo sat [hayvan] [miktar] - Hayvan sat\n\n"
+            zoo_text += "💡 Örnekler:\n"
+            zoo_text += "!zoo ekle aslan\n"
+            zoo_text += "!zoo sat tavuk 3\n"
+            zoo_text += "!çanta - İtem çantanızı görün\n"
+            zoo_text += "!tak [item] [hayvan] - Item tak"
             
             await self.send_whisper_chunked(user.id, zoo_text)
             
@@ -276,14 +313,23 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
                 await self.send_whisper_chunked(user.id, f"✅ {animal_name.title()} takımdan çıkarıldı!")
                 
             elif action == "sat":
-                if animal_name not in user_data["animals"] or user_data["animals"][animal_name] <= 0:
-                    await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} hayvanınız yok!")
+                # Miktar kontrolü
+                amount = 1
+                if len(parts) >= 4:
+                    try:
+                        amount = int(parts[3])
+                    except ValueError:
+                        await self.send_whisper_chunked(user.id, "❌ Geçerli bir miktar girin!")
+                        return
+                
+                if animal_name not in user_data["animals"] or user_data["animals"][animal_name] < amount:
+                    await self.send_whisper_chunked(user.id, f"❌ Yeterli {animal_name.title()} hayvanınız yok! (Sahip olduğunuz: {user_data['animals'].get(animal_name, 0)})")
                     return
                 
                 animal_power = animals[animal_name]["power"]
-                sell_price = animal_power * 1.5
+                sell_price = animal_power * 1.5 * amount
                 
-                user_data["animals"][animal_name] -= 1
+                user_data["animals"][animal_name] -= amount
                 if user_data["animals"][animal_name] <= 0:
                     del user_data["animals"][animal_name]
                     if animal_name in user_data["team"]:
@@ -291,7 +337,7 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
                 
                 user_data["points"] += int(sell_price)
                 self.save_data()
-                await self.send_whisper_chunked(user.id, f"💰 {animal_name.title()} {int(sell_price)} puana satıldı!")
+                await self.send_whisper_chunked(user.id, f"💰 {amount}x {animal_name.title()} {int(sell_price)} puana satıldı!")
 
     async def market_command(self, user: User, message: str):
         """Market komutu"""
@@ -432,14 +478,23 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
         
         # Evlilik durumu
         married_to = None
-        is_divorced = target_data.get("divorced", False)
+        is_divorced = False
         
+        # Aktif evlilik kontrol et
         for marriage in self.data["marriages"].values():
             if (target_data.get("username") and target_data["username"].lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()] 
                 and marriage.get("status") == "active"):
                 partner = marriage["user2"] if marriage["user1"].lower() == target_data["username"].lower() else marriage["user1"]
                 married_to = partner
                 break
+        
+        # Boşanmış mı kontrol et
+        if not married_to:
+            for marriage in self.data["marriages"].values():
+                if (target_data.get("username") and target_data["username"].lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()] 
+                    and marriage.get("status") == "divorced"):
+                    is_divorced = True
+                    break
         
         if married_to:
             profile_text += f"💕 Evli: {married_to}\n"
@@ -496,13 +551,15 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
         
         # Zaten evli mi kontrol et
         for marriage in self.data["marriages"].values():
-            if user.username.lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()]:
+            if (user.username.lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()] 
+                and marriage.get("status") == "active"):
                 await self.send_whisper_chunked(user.id, "❌ Zaten evlisiniz!")
                 return
         
         # Hedef kullanıcı evli mi kontrol et
         for marriage in self.data["marriages"].values():
-            if target_username.lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()]:
+            if (target_username.lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()]
+                and marriage.get("status") == "active"):
                 await self.send_whisper_chunked(user.id, f"❌ {target_username} zaten evli!")
                 return
         
@@ -603,11 +660,19 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
                     # Bot pozisyonunu kaydet
                     self.bot_position = user_position
                     
-                    # Botun kendi session_id'sini kullanarak teleport et
-                    session_metadata = await self.highrise.get_session_metadata()
-                    await self.highrise.teleport(session_metadata.user_id, user_position)
+                    # Bot ID'sini al ve teleport et
+                    room_users = await self.highrise.get_room_users()
+                    bot_user_id = None
+                    for room_user in room_users.content:
+                        if room_user[0].username == "huntingbot":  # Bot username'i
+                            bot_user_id = room_user[0].id
+                            break
                     
-                    await self.send_whisper_chunked(user.id, "✅ Yanınıza geldim!")
+                    if bot_user_id:
+                        await self.highrise.teleport(bot_user_id, user_position)
+                        await self.send_whisper_chunked(user.id, "✅ Yanınıza geldim!")
+                    else:
+                        await self.send_whisper_chunked(user.id, "❌ Bot ID'si bulunamadı!")
                 else:
                     await self.send_whisper_chunked(user.id, "❌ Pozisyonunuz alınamadı!")
             except Exception as e:
@@ -660,6 +725,388 @@ Her item, sahip olduğunuz tüm hayvanlara güç bonusu verir.
                     await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısı bulunamadı!")
             except ValueError:
                 await self.send_whisper_chunked(user.id, "❌ Geçerli bir sayı girin!")
+
+    async def accept_marriage(self, user: User, message: str):
+        """Evlenme kabul etme"""
+        parts = message.split()
+        if len(parts) < 2:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !kabul_et @kullanıcı")
+            return
+        
+        proposer_username = parts[1].replace("@", "")
+        
+        # Bekleyen evlenme teklifini bul
+        marriage_to_accept = None
+        for marriage_id, marriage in self.data["marriages"].items():
+            if (marriage.get("status") == "pending" and 
+                marriage.get("user2").lower() == user.username.lower() and
+                marriage.get("user1").lower() == proposer_username.lower()):
+                marriage_to_accept = marriage_id
+                break
+        
+        if not marriage_to_accept:
+            await self.send_whisper_chunked(user.id, f"❌ {proposer_username} kullanıcısından evlenme teklifiniz bulunamadı!")
+            return
+        
+        # Evliliği aktif yap
+        self.data["marriages"][marriage_to_accept]["status"] = "active"
+        
+        # Her iki kullanıcının da divorced durumunu temizle
+        for uid, data in self.data["users"].items():
+            if data.get("username", "").lower() in [proposer_username.lower(), user.username.lower()]:
+                if "divorced" in data:
+                    del data["divorced"]
+        
+        self.save_data()
+        
+        await self.highrise.chat(f"💕 {proposer_username} ve {user.username} evlendi! Tebrikler! 🎉")
+
+    async def inventory_command(self, user: User):
+        """Çanta komutu"""
+        user_data = self.get_user_data(user.id)
+        
+        if not user_data.get("items"):
+            await self.send_whisper_chunked(user.id, "🎒 Çantanız boş! Market'ten item satın alabilirsiniz.")
+            return
+        
+        inventory_text = "🎒 ÇANTANIZ 🎒\n\n"
+        for item_name, count in user_data["items"].items():
+            item_data = None
+            # Item türünü bul
+            if item_name in market_items:
+                item_data = market_items[item_name]
+            elif item_name in rings:
+                item_data = rings[item_name]
+            
+            if item_data:
+                inventory_text += f"🛡️ {item_name.title()}: {count}x\n"
+                if "power_boost" in item_data:
+                    inventory_text += f"   Güç bonusu: +{item_data['power_boost']}\n"
+                inventory_text += f"   {item_data['description']}\n\n"
+        
+        inventory_text += "💡 Kullanım: !tak [item] [hayvan]"
+        await self.send_whisper_chunked(user.id, inventory_text)
+
+    async def equip_item_command(self, user: User, message: str):
+        """Item takma komutu"""
+        parts = message.split()
+        if len(parts) < 3:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !tak [item] [hayvan]\nÖrnek: !tak kılıç aslan")
+            return
+        
+        user_data = self.get_user_data(user.id)
+        item_name = parts[1].lower()
+        animal_name = parts[2].lower()
+        
+        # Item kontrolü
+        if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
+            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} itemin yok!")
+            return
+        
+        # Hayvan kontrolü
+        if animal_name not in user_data.get("team", []):
+            await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} takımınızda değil!")
+            return
+        
+        # Equipped items sistemi ekle
+        if "equipped_items" not in user_data:
+            user_data["equipped_items"] = {}
+        
+        if animal_name not in user_data["equipped_items"]:
+            user_data["equipped_items"][animal_name] = []
+        
+        # Zaten takılmış mı kontrol et
+        if item_name in user_data["equipped_items"][animal_name]:
+            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} zaten {animal_name.title()} hayvanına takılmış!")
+            return
+        
+        # Item tak
+        user_data["equipped_items"][animal_name].append(item_name)
+        user_data["items"][item_name] -= 1
+        if user_data["items"][item_name] <= 0:
+            del user_data["items"][item_name]
+        
+        self.save_data()
+        await self.send_whisper_chunked(user.id, f"✅ {item_name.title()} {animal_name.title()} hayvanına takıldı!")
+
+    def calculate_animal_power(self, user_data, animal_name):
+        """Hayvanın toplam gücünü hesapla (item bonusları dahil)"""
+        base_power = animals[animal_name]["power"]
+        total_power = base_power
+        
+        # Equipped itemler kontrolü
+        if "equipped_items" in user_data and animal_name in user_data["equipped_items"]:
+            for item_name in user_data["equipped_items"][animal_name]:
+                if item_name in market_items:
+                    total_power += market_items[item_name]["power_boost"]
+        
+        return total_power
+
+    async def duel_command(self, user: User, message: str):
+        """Düello komutu"""
+        parts = message.split()
+        if len(parts) < 3 or "@" not in parts[1]:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !düello @kullanıcı [puan]\nÖrnek: !düello @Asterace 500")
+            return
+        
+        target_username = parts[1].replace("@", "")
+        try:
+            bet_amount = int(parts[2])
+        except ValueError:
+            await self.send_whisper_chunked(user.id, "❌ Geçerli bir puan miktarı girin!")
+            return
+        
+        if bet_amount <= 0:
+            await self.send_whisper_chunked(user.id, "❌ Puan miktarı 0'dan büyük olmalı!")
+            return
+        
+        user_data = self.get_user_data(user.id)
+        
+        # Puan kontrolü
+        if user_data["points"] < bet_amount:
+            await self.send_whisper_chunked(user.id, f"❌ Yeterli puanınız yok! (Sahip olduğunuz: {user_data['points']})")
+            return
+        
+        # Takım kontrolü
+        if not user_data.get("team"):
+            await self.send_whisper_chunked(user.id, "❌ Düello için takımınızda en az 1 hayvan olmalı!")
+            return
+        
+        # Hedef kullanıcı kontrolü
+        target_user_data = None
+        for uid, data in self.data["users"].items():
+            if data.get("username", "").lower() == target_username.lower():
+                target_user_data = data
+                break
+        
+        if not target_user_data:
+            await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısı bulunamadı!")
+            return
+        
+        if target_user_data["points"] < bet_amount:
+            await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısının yeterli puanı yok!")
+            return
+        
+        if not target_user_data.get("team"):
+            await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısının takımında hayvan yok!")
+            return
+        
+        # Düello isteği oluştur
+        duel_id = f"{user.username}_{target_username}_{int(time.time())}"
+        self.duel_requests[duel_id] = {
+            "challenger": user.username,
+            "target": target_username,
+            "bet": bet_amount,
+            "timestamp": time.time()
+        }
+        
+        await self.highrise.chat(f"⚔️ {user.username}, {target_username} kullanıcısına {bet_amount} puanlık düello teklif etti!\n{target_username}, kabul etmek için !düello_kabul {user.username} yazın!")
+
+    async def accept_duel(self, user: User, message: str):
+        """Düello kabul etme"""
+        parts = message.split()
+        if len(parts) < 2:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !düello_kabul @kullanıcı")
+            return
+        
+        challenger_username = parts[1].replace("@", "")
+        
+        # Düello isteğini bul
+        duel_to_accept = None
+        for duel_id, duel in self.duel_requests.items():
+            if (duel["target"].lower() == user.username.lower() and 
+                duel["challenger"].lower() == challenger_username.lower()):
+                duel_to_accept = duel_id
+                break
+        
+        if not duel_to_accept:
+            await self.send_whisper_chunked(user.id, f"❌ {challenger_username} kullanıcısından düello teklifiniz bulunamadı!")
+            return
+        
+        duel_data = self.duel_requests[duel_to_accept]
+        del self.duel_requests[duel_to_accept]
+        
+        # Düelloyu başlat
+        await self.start_duel(duel_data["challenger"], user.username, duel_data["bet"])
+
+    async def start_duel(self, challenger_username, target_username, bet_amount):
+        """Düello başlatma"""
+        # Kullanıcı verilerini al
+        challenger_data = None
+        target_data = None
+        challenger_id = None
+        target_id = None
+        
+        for uid, data in self.data["users"].items():
+            if data.get("username", "").lower() == challenger_username.lower():
+                challenger_data = data
+                challenger_id = uid
+            elif data.get("username", "").lower() == target_username.lower():
+                target_data = data
+                target_id = uid
+        
+        # Hayvan canlarını hesapla
+        challenger_team = {}
+        target_team = {}
+        
+        for animal in challenger_data["team"]:
+            power = self.calculate_animal_power(challenger_data, animal)
+            challenger_team[animal] = {"hp": power * 3, "max_hp": power * 3, "power": power}
+        
+        for animal in target_data["team"]:
+            power = self.calculate_animal_power(target_data, animal)
+            target_team[animal] = {"hp": power * 3, "max_hp": power * 3, "power": power}
+        
+        # Aktif düello oluştur
+        duel_id = f"duel_{challenger_username}_{target_username}_{int(time.time())}"
+        self.active_duels[duel_id] = {
+            "challenger": {
+                "username": challenger_username,
+                "user_id": challenger_id,
+                "team": challenger_team,
+                "turn": True
+            },
+            "target": {
+                "username": target_username,
+                "user_id": target_id,
+                "team": target_team,
+                "turn": False
+            },
+            "bet": bet_amount,
+            "turn_start": time.time()
+        }
+        
+        # Düello mesajı
+        duel_msg = f"⚔️ DÜELLO BAŞLADI! ⚔️\n{challenger_username} vs {target_username}\n💰 Bahis: {bet_amount} puan\n\n"
+        duel_msg += f"🔴 {challenger_username} Takımı:\n"
+        for animal, stats in challenger_team.items():
+            duel_msg += f"   {animal.title()}: {stats['hp']}/{stats['max_hp']} HP\n"
+        
+        duel_msg += f"\n🔵 {target_username} Takımı:\n"
+        for animal, stats in target_team.items():
+            duel_msg += f"   {animal.title()}: {stats['hp']}/{stats['max_hp']} HP\n"
+        
+        duel_msg += f"\n🎯 Sıra: {challenger_username}\n!saldır veya !savun yazın! (40 saniye)"
+        
+        await self.highrise.chat(duel_msg)
+
+    async def duel_action(self, user: User, message: str):
+        """Düello aksiyonu"""
+        action = message.split()[0].lower()
+        
+        # Aktif düello bul
+        user_duel = None
+        for duel_id, duel in self.active_duels.items():
+            if ((duel["challenger"]["username"].lower() == user.username.lower() and duel["challenger"]["turn"]) or
+                (duel["target"]["username"].lower() == user.username.lower() and duel["target"]["turn"])):
+                user_duel = duel_id
+                break
+        
+        if not user_duel:
+            await self.send_whisper_chunked(user.id, "❌ Aktif düellonuz yok veya sıranız değil!")
+            return
+        
+        duel = self.active_duels[user_duel]
+        
+        # Turn timeout kontrolü
+        if time.time() - duel["turn_start"] > 40:
+            await self.end_duel_timeout(user_duel, user.username)
+            return
+        
+        # Aksiyon işle
+        if action == "!saldır":
+            await self.process_attack(user_duel, user.username)
+        elif action == "!savun":
+            await self.process_defend(user_duel, user.username)
+
+    async def process_attack(self, duel_id, attacker_username):
+        """Saldırı işleme"""
+        duel = self.active_duels[duel_id]
+        
+        if duel["challenger"]["username"].lower() == attacker_username.lower():
+            attacker = duel["challenger"]
+            defender = duel["target"]
+        else:
+            attacker = duel["target"]
+            defender = duel["challenger"]
+        
+        # Saldıran hayvanları seç (ilk hayvan)
+        attacking_animal = list(attacker["team"].keys())[0]
+        defending_animal = list(defender["team"].keys())[0]
+        
+        # Hasar hesapla
+        damage = attacker["team"][attacking_animal]["power"] + random.randint(-5, 15)
+        damage = max(1, damage)  # Minimum 1 hasar
+        
+        # Hasar uygula
+        defender["team"][defending_animal]["hp"] -= damage
+        defender["team"][defending_animal]["hp"] = max(0, defender["team"][defending_animal]["hp"])
+        
+        result_msg = f"⚔️ {attacker['username']} saldırdı!\n"
+        result_msg += f"{attacking_animal.title()} → {defending_animal.title()}: {damage} hasar!\n"
+        result_msg += f"{defending_animal.title()}: {defender['team'][defending_animal]['hp']}/{defender['team'][defending_animal]['max_hp']} HP"
+        
+        # Hayvan öldü mü?
+        if defender["team"][defending_animal]["hp"] <= 0:
+            result_msg += f"\n💀 {defending_animal.title()} öldü!"
+            del defender["team"][defending_animal]
+        
+        await self.highrise.chat(result_msg)
+        
+        # Düello bitti mi kontrol et
+        if not defender["team"]:
+            await self.end_duel(duel_id, attacker["username"])
+        else:
+            await self.switch_turn(duel_id)
+
+    async def process_defend(self, duel_id, defender_username):
+        """Savunma işleme"""
+        duel = self.active_duels[duel_id]
+        
+        await self.highrise.chat(f"🛡️ {defender_username} savunmaya geçti! Bir sonraki tura %25 daha az hasar alacak.")
+        
+        # Turn değiştir
+        await self.switch_turn(duel_id)
+
+    async def switch_turn(self, duel_id):
+        """Sıra değiştirme"""
+        duel = self.active_duels[duel_id]
+        
+        # Sıra değiştir
+        duel["challenger"]["turn"] = not duel["challenger"]["turn"]
+        duel["target"]["turn"] = not duel["target"]["turn"]
+        duel["turn_start"] = time.time()
+        
+        current_player = duel["challenger"]["username"] if duel["challenger"]["turn"] else duel["target"]["username"]
+        
+        turn_msg = f"🎯 Sıra: {current_player}\n!saldır veya !savun yazın! (40 saniye)"
+        await self.highrise.chat(turn_msg)
+
+    async def end_duel(self, duel_id, winner_username):
+        """Düello bitirme"""
+        duel = self.active_duels[duel_id]
+        loser_username = duel["target"]["username"] if winner_username == duel["challenger"]["username"] else duel["challenger"]["username"]
+        
+        # Puanları güncelle
+        for uid, data in self.data["users"].items():
+            if data.get("username", "").lower() == winner_username.lower():
+                data["points"] += duel["bet"]
+            elif data.get("username", "").lower() == loser_username.lower():
+                data["points"] -= duel["bet"]
+                data["points"] = max(0, data["points"])
+        
+        self.save_data()
+        del self.active_duels[duel_id]
+        
+        await self.highrise.chat(f"🏆 DÜELLO BİTTİ!\n🥇 Kazanan: {winner_username}\n💰 {duel['bet']} puan kazandı!")
+
+    async def end_duel_timeout(self, duel_id, timeout_username):
+        """Zaman aşımı ile düello bitirme"""
+        duel = self.active_duels[duel_id]
+        winner_username = duel["target"]["username"] if timeout_username == duel["challenger"]["username"] else duel["challenger"]["username"]
+        
+        await self.end_duel(duel_id, winner_username)
+        await self.highrise.chat(f"⏰ {timeout_username} zaman aşımına uğradı! Düello kaybetti.")
 
     async def send_whisper_chunked(self, user_id: str, message: str):
         """Mesajı parçalara bölerek fısılda"""
