@@ -1,7 +1,7 @@
 {
   "users": {
     "675f21fcecbfd6b18c0474f3": {
-      "points": 9999490237,
+      "points": 9999489848,
       "animals": {
         "kurt": 1,
         "aslan": 1,
@@ -11,27 +11,29 @@
         "kartal": 1,
         "fil": 1,
         "gergedan": 1,
-        "puma": 1
+        "puma": 1,
+        "çita": 1
       },
       "items": {
-        "kraliyet yüzüğü": 1,
-        "rune taşı": 1
+        "rune taşı": 1,
+        "ejder kalbi": 1
       },
       "title": "kral",
       "gender": "male",
       "team": [
-        "bizon"
+        "bizon",
+        "bufalo"
       ],
       "username": "Atknz",
-      "divorced": true,
       "equipped_items": {
         "bizon": [
           "kristal"
         ]
-      }
+      },
+      "divorced": true
     },
     "63f218345990fedcddc400b1": {
-      "points": 990,
+      "points": 466,
       "animals": {
         "gergedan": 1,
         "puma": 2,
@@ -48,7 +50,9 @@
         "lynx": 1,
         "fare": 1
       },
-      "items": {},
+      "items": {
+        "ejder kalbi": 1
+      },
       "title": "çırak",
       "gender": "male",
       "team": [
@@ -61,7 +65,7 @@
       "divorced": true
     },
     "63187f0bbc9ba12bd6e89216": {
-      "points": 1538,
+      "points": 1550,
       "animals": {
         "tavuk": 2,
         "gergedan": 1,
@@ -72,7 +76,7 @@
         "bizon": 1,
         "kaplan": 1,
         "moose": 1,
-        "keçi": 1,
+        "keçi": 2,
         "koyun": 1,
         "leopar": 1,
         "hipopotam": 2,
@@ -84,24 +88,38 @@
         "kartal": 1,
         "jaguar": 1,
         "griffin": 1,
-        "leviathan": 1
+        "leviathan": 1,
+        "tavşan": 1
       },
       "items": {},
       "title": "çırak",
       "gender": "female",
-      "team": []
+      "team": [],
+      "username": "naz_isteyaw"
     },
     "673224ffb1b3db643e6a42f8": {
-      "points": 46,
+      "points": 66,
       "animals": {
         "köpek": 1,
-        "çita": 1
+        "çita": 1,
+        "hipopotam": 1,
+        "leopar": 1
       },
       "items": {},
       "title": "çırak",
       "gender": "male",
-      "team": [],
-      "username": "Mercyll"
+      "team": [
+        "çita",
+        "köpek",
+        "hipopotam",
+        "leopar"
+      ],
+      "username": "Mercyll",
+      "equipped_items": {
+        "hipopotam": [
+          "kalkan"
+        ]
+      }
     },
     "6702ccdf392b1b75bf02000b": {
       "points": 0,
@@ -111,6 +129,28 @@
       "gender": "male",
       "team": [],
       "username": "ZIZI_Cutie"
+    },
+    "65b96142b8bde867117aab13": {
+      "points": 6,
+      "animals": {
+        "ördek": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Lotusx_"
+    },
+    "66a78fc1795e4dd5dd9fb7e4": {
+      "points": 70,
+      "animals": {
+        "fil": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Agricanxstr._"
     }
   },
   "marriages": {
@@ -123,8 +163,20 @@
     "Atknz_Asterace_1755607982": {
       "user1": "Atknz",
       "user2": "Asterace",
-      "status": "pending",
+      "status": "divorced",
       "timestamp": 1755607982.9477735
+    },
+    "Atknz_Asterace_1755610338": {
+      "user1": "Atknz",
+      "user2": "Asterace",
+      "status": "pending",
+      "timestamp": 1755610338.9667194
+    },
+    "Atknz_Asterace_1755610373": {
+      "user1": "Atknz",
+      "user2": "Asterace",
+      "status": "pending",
+      "timestamp": 1755610373.7143362
     }
   }
 }
