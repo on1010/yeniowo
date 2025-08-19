@@ -18,6 +18,8 @@ class Bot(BaseBot):
         self.data_file = "data.json"
         self.load_data()
         self.admins = ["Atknz"]  # Admin listesi
+        self.hunt_cooldowns = {}  # Avlanma süreleri
+        self.bot_position = None  # Bot pozisyonu
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -42,86 +44,123 @@ class Bot(BaseBot):
                 "items": {},
                 "title": "çırak",
                 "gender": "male",
-                "team": []
+                "team": [],
+                "username": ""
             }
             self.save_data()
         return self.data["users"][user_id]
 
     def format_user_title(self, username, user_data):
         """Kullanıcının ünvanlı ismini formatla"""
+        if user_data["title"] == "çırak":
+            return f"Çırak @{username}"
+        
         title_info = titles[user_data["title"]]
         title_name = title_info["male"] if user_data["gender"] == "male" else title_info["female"]
         color = title_info["color"]
-        return f"{color} {title_name} @{username}"
+        return f"<color={color}>{title_name} @{username}</color>"
 
     async def on_start(self, session_metadata: SessionMetadata) -> None:
         print("Bot başlatıldı!")
-        await self.highrise.tg.create_task(self.highrise.teleport(
-            session_metadata.user_id, Position(9.0, 0.25, 0.5, "FrontRight")))
+        if self.bot_position:
+            await self.highrise.teleport(session_metadata.user_id, self.bot_position)
+        else:
+            await self.highrise.teleport(session_metadata.user_id, Position(9.0, 0.25, 0.5, "FrontRight"))
 
     async def on_user_join(self, user: User, position: Position | AnchorPosition) -> None:
         user_data = self.get_user_data(user.id)
+        user_data["username"] = user.username
+        self.save_data()
+        
         formatted_name = self.format_user_title(user.username, user_data)
         welcome_msg = f"✨ Hoş geldiniz {formatted_name}! ✨\n🎮 Avlanmaya hazır mısınız?"
         await self.highrise.chat(welcome_msg)
 
     async def on_chat(self, user: User, message: str) -> None:
-        message = message.strip().lower()
+        message_lower = message.strip().lower()
         user_data = self.get_user_data(user.id)
+        user_data["username"] = user.username
+        self.save_data()
 
         # Yardım komutu
-        if message == "!yardım" or message == "!help":
+        if message_lower == "!yardım" or message_lower == "!help":
             help_text = """🎮 OYUN KOMUTLARI 🎮
 !av - Avlanmaya çık
 !zoo - Hayvan koleksiyonunu görüntüle
+!zoo ekle [hayvan] - Takıma hayvan ekle
+!zoo çıkar [hayvan] - Takımdan hayvan çıkar
+!zoo sat [hayvan] - Hayvan sat
 !market - Market sistemini göster
+!market item - Güçlendirme itemleri
+!market ünvan - Ünvan satın al
+!market yüzük - Yüzük satın al
+!satın_al [kategori] [isim] - Satın alma
 !profil - Profilini görüntüle
+!profil @kullanıcı - Başkasının profilini gör
 !evlen @kullanıcı - Evlenme teklifi et
 !cinsiyet erkek/kadın - Cinsiyetini ayarla
 
 📊 ADMIN KOMUTLARI (Sadece adminler)
 !admin_ekle @kullanıcı - Admin ekle
 !puan_ekle @kullanıcı miktar - Puan ekle
-!puan_sil @kullanıcı miktar - Puan sil"""
+!puan_sil @kullanıcı miktar - Puan sil
+!gell - Botu yanına çağır"""
             await self.send_whisper_chunked(user.id, help_text)
 
         # Av komutu
-        elif message == "!av":
+        elif message_lower == "!av":
             await self.hunt_command(user)
 
-        # Zoo komutu
-        elif message == "!zoo":
-            await self.zoo_command(user)
+        # Zoo komutları
+        elif message_lower.startswith("!zoo"):
+            await self.zoo_command(user, message)
 
-        # Market komutu
-        elif message.startswith("!market"):
+        # Market komutları
+        elif message_lower.startswith("!market"):
             await self.market_command(user, message)
 
+        # Satın alma komutu
+        elif message_lower.startswith("!satın_al"):
+            await self.buy_command(user, message)
+
         # Profil komutu
-        elif message == "!profil":
-            await self.profile_command(user)
+        elif message_lower.startswith("!profil"):
+            await self.profile_command(user, message)
 
         # Cinsiyet ayarlama
-        elif message.startswith("!cinsiyet"):
+        elif message_lower.startswith("!cinsiyet"):
             await self.gender_command(user, message)
 
         # Evlenme komutu
-        elif message.startswith("!evlen"):
+        elif message_lower.startswith("!evlen"):
             await self.marriage_command(user, message)
 
         # Admin komutları
-        elif message.startswith("!admin_") and user.username in self.admins:
-            await self.admin_commands(user, message)
-
-        elif message.startswith("!puan_") and user.username in self.admins:
+        elif (message_lower.startswith("!admin_") or message_lower.startswith("!puan_") or message_lower == "!gell") and user.username in self.admins:
             await self.admin_commands(user, message)
 
     async def hunt_command(self, user: User):
         """Av komutu"""
         user_data = self.get_user_data(user.id)
-        formatted_name = self.format_user_title(user.username, user_data)
         
+        # Cooldown kontrolü
+        current_time = time.time()
+        if user.id in self.hunt_cooldowns:
+            time_left = 120 - (current_time - self.hunt_cooldowns[user.id])
+            if time_left > 0:
+                minutes = int(time_left // 60)
+                seconds = int(time_left % 60)
+                await self.send_whisper_chunked(user.id, f"⏰ Henüz avlanamıyorsunuz! {minutes}:{seconds:02d} bekleyin.")
+                return
+        
+        formatted_name = self.format_user_title(user.username, user_data)
         await self.highrise.chat(f"🏹 {formatted_name} avlanmaya çıktı!")
+        
+        # Cooldown başlat
+        self.hunt_cooldowns[user.id] = current_time
+        
+        # 3 saniye bekleme (simülasyon)
+        await asyncio.sleep(3)
         
         # Rastgele hayvan seç
         rarity_roll = random.randint(1, 100)
@@ -154,37 +193,90 @@ class Bot(BaseBot):
             user_data["points"] += points_earned
             self.save_data()
             
-            result_msg = f"🎉 Tebrikler! {animal_name.upper()} yakaladınız!\n💪 Güç: {animal_data['power']}\n💰 Kazanılan puan: {points_earned}"
+            result_msg = f"🎉 {formatted_name} başarıyla {animal_name.upper()} yakaladı!\n💪 Güç: {animal_data['power']}\n💰 Kazanılan puan: {points_earned}"
+            await self.send_whisper_chunked(user.id, f"🎉 Tebrikler! {animal_name.upper()} yakaladınız!\n💪 Güç: {animal_data['power']}\n💰 Kazanılan puan: {points_earned}")
         else:
             # Başarısız av
-            result_msg = f"😞 {animal_name.upper()} kaçtı! Şansınızı tekrar deneyin."
+            result_msg = f"😞 {formatted_name} avında başarısız oldu! {animal_name.upper()} kaçtı."
+            await self.send_whisper_chunked(user.id, f"😞 {animal_name.upper()} kaçtı! Şansınızı tekrar deneyin.")
         
-        await self.send_whisper_chunked(user.id, result_msg)
+        await self.highrise.chat(result_msg)
 
-    async def zoo_command(self, user: User):
+    async def zoo_command(self, user: User, message: str):
         """Zoo komutu"""
         user_data = self.get_user_data(user.id)
+        parts = message.split()
         
-        if not user_data["animals"]:
-            await self.send_whisper_chunked(user.id, "🦘 Henüz hiç hayvanınız yok! !av komutunu kullanarak avlanın.")
-            return
-        
-        zoo_text = "🦁 HAYVAN KOLEKSİYONUNUZ 🦁\n\n"
-        total_power = 0
-        
-        for animal_name, count in user_data["animals"].items():
-            animal_power = animals[animal_name]["power"]
-            total_power += animal_power * count
-            zoo_text += f"🐾 {animal_name.title()}: {count}x (Güç: {animal_power})\n"
-        
-        zoo_text += f"\n💪 Toplam güç: {total_power}\n"
-        zoo_text += f"👥 Takım: {', '.join(user_data['team']) if user_data['team'] else 'Boş'}\n\n"
-        zoo_text += "📝 Komutlar:\n"
-        zoo_text += "!zoo ekle [hayvan] - Takıma ekle\n"
-        zoo_text += "!zoo çıkar [hayvan] - Takımdan çıkar\n"
-        zoo_text += "!zoo sat [hayvan] - Hayvanı sat"
-        
-        await self.send_whisper_chunked(user.id, zoo_text)
+        if len(parts) == 1:
+            # Koleksiyonu göster
+            if not user_data["animals"]:
+                await self.send_whisper_chunked(user.id, "🦘 Henüz hiç hayvanınız yok! !av komutunu kullanarak avlanın.")
+                return
+            
+            zoo_text = "🦁 HAYVAN KOLEKSİYONUNUZ 🦁\n\n"
+            total_power = 0
+            
+            for animal_name, count in user_data["animals"].items():
+                animal_power = animals[animal_name]["power"]
+                total_power += animal_power * count
+                zoo_text += f"🐾 {animal_name.title()}: {count}x (Güç: {animal_power})\n"
+            
+            zoo_text += f"\n💪 Toplam güç: {total_power}\n"
+            zoo_text += f"👥 Takım: {', '.join(user_data['team']) if user_data['team'] else 'Boş'}\n\n"
+            zoo_text += "📝 Komutlar:\n"
+            zoo_text += "!zoo ekle [hayvan] - Takıma ekle\n"
+            zoo_text += "!zoo çıkar [hayvan] - Takımdan çıkar\n"
+            zoo_text += "!zoo sat [hayvan] - Hayvanı sat"
+            
+            await self.send_whisper_chunked(user.id, zoo_text)
+            
+        elif len(parts) >= 3:
+            action = parts[1].lower()
+            animal_name = " ".join(parts[2:]).lower()
+            
+            if action == "ekle":
+                if animal_name not in user_data["animals"] or user_data["animals"][animal_name] <= 0:
+                    await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} hayvanınız yok!")
+                    return
+                
+                if len(user_data["team"]) >= 5:
+                    await self.send_whisper_chunked(user.id, "❌ Takımınız dolu! (Maksimum 5 hayvan)")
+                    return
+                
+                if animal_name in user_data["team"]:
+                    await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} zaten takımınızda!")
+                    return
+                
+                user_data["team"].append(animal_name)
+                self.save_data()
+                await self.send_whisper_chunked(user.id, f"✅ {animal_name.title()} takıma eklendi!")
+                
+            elif action == "çıkar":
+                if animal_name not in user_data["team"]:
+                    await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} takımınızda değil!")
+                    return
+                
+                user_data["team"].remove(animal_name)
+                self.save_data()
+                await self.send_whisper_chunked(user.id, f"✅ {animal_name.title()} takımdan çıkarıldı!")
+                
+            elif action == "sat":
+                if animal_name not in user_data["animals"] or user_data["animals"][animal_name] <= 0:
+                    await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} hayvanınız yok!")
+                    return
+                
+                animal_power = animals[animal_name]["power"]
+                sell_price = animal_power * 1.5
+                
+                user_data["animals"][animal_name] -= 1
+                if user_data["animals"][animal_name] <= 0:
+                    del user_data["animals"][animal_name]
+                    if animal_name in user_data["team"]:
+                        user_data["team"].remove(animal_name)
+                
+                user_data["points"] += int(sell_price)
+                self.save_data()
+                await self.send_whisper_chunked(user.id, f"💰 {animal_name.title()} {int(sell_price)} puana satıldı!")
 
     async def market_command(self, user: User, message: str):
         """Market komutu"""
@@ -198,11 +290,13 @@ class Bot(BaseBot):
 💍 !market yüzük - Yüzük satın al
 
 💰 Satın almak için: !satın_al [kategori] [isim]
-Örnek: !satın_al item kılıç"""
+Örnek: !satın_al item kılıç
+Örnek: !satın_al ünvan baron
+Örnek: !satın_al yüzük altın yüzük"""
             await self.send_whisper_chunked(user.id, market_help)
             
         elif len(parts) >= 2:
-            category = parts[1]
+            category = parts[1].lower()
             
             if category == "item":
                 item_text = "⚔️ GÜÇLENDİRME İTEMLERİ ⚔️\n\n"
@@ -225,27 +319,93 @@ class Bot(BaseBot):
                     ring_text += f"   {ring_data['description']}\n\n"
                 await self.send_whisper_chunked(user.id, ring_text)
 
-    async def profile_command(self, user: User):
-        """Profil komutu"""
-        user_data = self.get_user_data(user.id)
+    async def buy_command(self, user: User, message: str):
+        """Satın alma komutu"""
+        parts = message.split()
+        if len(parts) < 3:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !satın_al [kategori] [isim]")
+            return
         
-        profile_text = f"👤 PROFİL: {user.username}\n\n"
-        profile_text += f"💰 Puan: {user_data['points']}\n"
-        profile_text += f"👑 Ünvan: {titles[user_data['title']]['male' if user_data['gender'] == 'male' else 'female']}\n"
-        profile_text += f"🚻 Cinsiyet: {user_data['gender']}\n"
-        profile_text += f"🦘 Hayvan sayısı: {len(user_data['animals'])}\n"
+        user_data = self.get_user_data(user.id)
+        category = parts[1].lower()
+        item_name = " ".join(parts[2:]).lower()
+        
+        if category == "item":
+            if item_name not in market_items:
+                await self.send_whisper_chunked(user.id, "❌ Bu item bulunamadı!")
+                return
+            
+            item_data = market_items[item_name]
+            if user_data["points"] < item_data["price"]:
+                await self.send_whisper_chunked(user.id, f"❌ Yeterli puanınız yok! Gerekli: {item_data['price']}")
+                return
+            
+            user_data["points"] -= item_data["price"]
+            if item_name in user_data["items"]:
+                user_data["items"][item_name] += 1
+            else:
+                user_data["items"][item_name] = 1
+            
+            self.save_data()
+            await self.send_whisper_chunked(user.id, f"✅ {item_name.title()} satın aldınız!")
+            
+        elif category == "ünvan":
+            if item_name not in titles:
+                await self.send_whisper_chunked(user.id, "❌ Bu ünvan bulunamadı!")
+                return
+            
+            title_data = titles[item_name]
+            if user_data["points"] < title_data["price"]:
+                await self.send_whisper_chunked(user.id, f"❌ Yeterli puanınız yok! Gerekli: {title_data['price']}")
+                return
+            
+            user_data["points"] -= title_data["price"]
+            user_data["title"] = item_name
+            self.save_data()
+            await self.send_whisper_chunked(user.id, f"✅ {item_name.title()} ünvanını satın aldınız!")
+
+    async def profile_command(self, user: User, message: str):
+        """Profil komutu"""
+        parts = message.split()
+        target_user = user
+        target_data = self.get_user_data(user.id)
+        
+        # Başka kullanıcının profili isteniyorsa
+        if len(parts) > 1 and "@" in parts[1]:
+            target_username = parts[1].replace("@", "")
+            target_user_id = None
+            
+            # Kullanıcı ID'sini bul
+            for uid, data in self.data["users"].items():
+                if data.get("username", "").lower() == target_username.lower():
+                    target_user_id = uid
+                    target_data = data
+                    break
+            
+            if not target_user_id:
+                await self.send_whisper_chunked(user.id, "❌ Kullanıcı bulunamadı!")
+                return
+            
+            target_username = target_data.get("username", target_username)
+        else:
+            target_username = user.username
+        
+        profile_text = f"👤 PROFİL: {target_username}\n\n"
+        profile_text += f"💰 Puan: {target_data['points']}\n"
+        profile_text += f"👑 Ünvan: {titles[target_data['title']]['male' if target_data['gender'] == 'male' else 'female']}\n"
+        profile_text += f"🚻 Cinsiyet: {'Erkek' if target_data['gender'] == 'male' else 'Kadın'}\n"
+        profile_text += f"🦘 Hayvan sayısı: {len(target_data['animals'])}\n"
         
         # Evlilik durumu
         married_to = None
         for marriage in self.data["marriages"].values():
-            if user.id in [marriage["user1"], marriage["user2"]]:
-                partner_id = marriage["user2"] if marriage["user1"] == user.id else marriage["user1"]
-                # Partner ismini bulma mantığı eklenecek
-                married_to = partner_id
+            if target_data.get("username") and target_data["username"].lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()]:
+                partner = marriage["user2"] if marriage["user1"].lower() == target_data["username"].lower() else marriage["user1"]
+                married_to = partner
                 break
         
         if married_to:
-            profile_text += f"💕 Evli: Evet\n"
+            profile_text += f"💕 Evli: {married_to}\n"
         else:
             profile_text += f"💕 Evli: Hayır\n"
         
@@ -267,7 +427,8 @@ class Bot(BaseBot):
         user_data["gender"] = "male" if gender in ["erkek", "male"] else "female"
         self.save_data()
         
-        await self.send_whisper_chunked(user.id, f"✅ Cinsiyetiniz {gender} olarak ayarlandı!")
+        gender_text = "erkek" if user_data["gender"] == "male" else "kadın"
+        await self.send_whisper_chunked(user.id, f"✅ Cinsiyetiniz {gender_text} olarak ayarlandı!")
 
     async def marriage_command(self, user: User, message: str):
         """Evlenme komutu"""
@@ -275,14 +436,79 @@ class Bot(BaseBot):
             await self.send_whisper_chunked(user.id, "❌ Kullanım: !evlen @kullanıcı")
             return
         
-        # Evlenme sistemi implementasyonu devam edecek...
-        await self.send_whisper_chunked(user.id, "💕 Evlenme sistemi yakında aktif olacak!")
+        parts = message.split()
+        if len(parts) < 2:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !evlen @kullanıcı")
+            return
+        
+        target_username = parts[1].replace("@", "")
+        user_data = self.get_user_data(user.id)
+        
+        # Yüzük kontrolü
+        has_ring = False
+        for ring in rings.keys():
+            if ring in user_data.get("items", {}) and user_data["items"][ring] > 0:
+                has_ring = True
+                break
+        
+        if not has_ring:
+            await self.send_whisper_chunked(user.id, "❌ Evlenmek için önce yüzük satın almalısınız! (!market yüzük)")
+            return
+        
+        # Zaten evli mi kontrol et
+        for marriage in self.data["marriages"].values():
+            if user.username.lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()]:
+                await self.send_whisper_chunked(user.id, "❌ Zaten evlisiniz!")
+                return
+        
+        # Hedef kullanıcı evli mi kontrol et
+        for marriage in self.data["marriages"].values():
+            if target_username.lower() in [marriage.get("user1", "").lower(), marriage.get("user2", "").lower()]:
+                await self.send_whisper_chunked(user.id, f"❌ {target_username} zaten evli!")
+                return
+        
+        # Evlenme teklifi gönder
+        marriage_id = f"{user.username}_{target_username}_{int(time.time())}"
+        self.data["marriages"][marriage_id] = {
+            "user1": user.username,
+            "user2": target_username,
+            "status": "pending",
+            "timestamp": time.time()
+        }
+        self.save_data()
+        
+        await self.highrise.chat(f"💍 {user.username}, {target_username} kullanıcısına evlenme teklifi etti!\n{target_username}, kabul etmek için !kabul_et {user.username} yazın!")
 
     async def admin_commands(self, user: User, message: str):
         """Admin komutları"""
         parts = message.split()
         
-        if message.startswith("!admin_ekle") and len(parts) >= 2:
+        if message.lower() == "!gell":
+            try:
+                # Kullanıcının pozisyonunu al
+                user_position = None
+                room_users = await self.highrise.get_room_users()
+                for room_user in room_users.content:
+                    if room_user[0].id == user.id:
+                        user_position = room_user[1]
+                        break
+                
+                if user_position:
+                    # Bot pozisyonunu kaydet ve teleport et
+                    self.bot_position = user_position
+                    bot_user = await self.highrise.get_room_users()
+                    for room_user in bot_user.content:
+                        if room_user[0].username == "Avcı Bot":  # Bot adınızı buraya yazın
+                            await self.highrise.teleport(room_user[0].id, user_position)
+                            break
+                    
+                    await self.send_whisper_chunked(user.id, "✅ Yanınıza geldim!")
+                else:
+                    await self.send_whisper_chunked(user.id, "❌ Pozisyonunuz alınamadı!")
+            except Exception as e:
+                await self.send_whisper_chunked(user.id, "❌ Teleport edilemedi!")
+                
+        elif message.lower().startswith("!admin_ekle") and len(parts) >= 2:
             target_user = parts[1].replace("@", "")
             if target_user not in self.admins:
                 self.admins.append(target_user)
@@ -290,12 +516,43 @@ class Bot(BaseBot):
             else:
                 await self.send_whisper_chunked(user.id, f"❌ {target_user} zaten admin!")
                 
-        elif message.startswith("!puan_ekle") and len(parts) >= 3:
-            target_user = parts[1].replace("@", "")
+        elif message.lower().startswith("!puan_ekle") and len(parts) >= 3:
+            target_username = parts[1].replace("@", "")
             try:
                 amount = int(parts[2])
-                # Kullanıcı ID'si bulma ve puan ekleme mantığı
-                await self.send_whisper_chunked(user.id, f"✅ {target_user} kullanıcısına {amount} puan eklendi!")
+                # Kullanıcıyı bul ve puan ekle
+                found = False
+                for uid, data in self.data["users"].items():
+                    if data.get("username", "").lower() == target_username.lower():
+                        data["points"] += amount
+                        found = True
+                        break
+                
+                if found:
+                    self.save_data()
+                    await self.send_whisper_chunked(user.id, f"✅ {target_username} kullanıcısına {amount} puan eklendi!")
+                else:
+                    await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısı bulunamadı!")
+            except ValueError:
+                await self.send_whisper_chunked(user.id, "❌ Geçerli bir sayı girin!")
+                
+        elif message.lower().startswith("!puan_sil") and len(parts) >= 3:
+            target_username = parts[1].replace("@", "")
+            try:
+                amount = int(parts[2])
+                # Kullanıcıyı bul ve puan sil
+                found = False
+                for uid, data in self.data["users"].items():
+                    if data.get("username", "").lower() == target_username.lower():
+                        data["points"] = max(0, data["points"] - amount)
+                        found = True
+                        break
+                
+                if found:
+                    self.save_data()
+                    await self.send_whisper_chunked(user.id, f"✅ {target_username} kullanıcısından {amount} puan silindi!")
+                else:
+                    await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısı bulunamadı!")
             except ValueError:
                 await self.send_whisper_chunked(user.id, "❌ Geçerli bir sayı girin!")
 
