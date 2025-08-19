@@ -181,11 +181,11 @@ Takılan itemler hayvanın gücünü artırır
             await self.duel_command(user, message)
 
         # Düello kabul etme
-        elif message_lower.startswith("!düello_kabul"):
+        elif message_lower.startswith("!onayla"):
             await self.accept_duel(user, message)
 
         # Düello reddetme
-        elif message_lower.startswith("!düello_red"):
+        elif message_lower.startswith("!onaylama"):
             await self.reject_duel(user, message)
 
         # Düello saldırı/savunma
