@@ -182,7 +182,7 @@ Takılan itemler hayvanın gücünü artırır
             await self.duel_command(user, message)
 
         # Düello kabul etme
-        elif message_lower.startswith("!onayla"):
+        elif message_lower.startswith("!düello_kabul"):
             await self.accept_duel(user, message)
 
         # Düello reddetme
@@ -1087,19 +1087,21 @@ Takılan itemler hayvanın gücünü artırır
             "turn_start": time.time()
         }
 
-        # Düello mesajı
-        duel_msg = f"⚔️ DÜELLO BAŞLADI! ⚔️\n{challenger_username} vs {target_username}\n💰 Bahis: {bet_amount} puan\n\n"
-        duel_msg += f"🔴 {challenger_username} Takımı:\n"
-        for animal, stats in challenger_team.items():
-            duel_msg += f"   {animal.title()}: {stats['hp']}/{stats['max_hp']} HP\n"
-
-        duel_msg += f"\n🔵 {target_username} Takımı:\n"
-        for animal, stats in target_team.items():
-            duel_msg += f"   {animal.title()}: {stats['hp']}/{stats['max_hp']} HP\n"
-
-        duel_msg += f"\n🎯 Sıra: {challenger_username}\n!saldır veya !savun yazın! (40 saniye)"
-
+        # Düello mesajı (kısa versiyon)
+        duel_msg = f"⚔️ DÜELLO BAŞLADI! ⚔️\n{challenger_username} vs {target_username}\n💰 Bahis: {bet_amount} puan"
         await self.highrise.chat(duel_msg)
+        
+        # Takım bilgilerini ayrı mesajlarda gönder
+        challenger_msg = f"🔴 {challenger_username} Takımı: {len(challenger_team)} hayvan"
+        target_msg = f"🔵 {target_username} Takımı: {len(target_team)} hayvan"
+        turn_msg = f"🎯 Sıra: {challenger_username}\n!saldır veya !savun yazın! (40 saniye)"
+        
+        await asyncio.sleep(0.5)
+        await self.highrise.chat(challenger_msg)
+        await asyncio.sleep(0.5)  
+        await self.highrise.chat(target_msg)
+        await asyncio.sleep(0.5)
+        await self.highrise.chat(turn_msg)
 
     async def duel_action(self, user: User, message: str):
         """Düello aksiyonu"""
