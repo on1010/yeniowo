@@ -1,7 +1,7 @@
 {
   "users": {
     "675f21fcecbfd6b18c0474f3": {
-      "points": 9999489762,
+      "points": 9999489830,
       "animals": {
         "kurt": 1,
         "aslan": 1,
@@ -14,7 +14,8 @@
         "puma": 1,
         "çita": 1,
         "fare": 1,
-        "domuz": 1
+        "domuz": 1,
+        "orangutan": 1
       },
       "items": {
         "rune taşı": 1,
@@ -34,7 +35,7 @@
       }
     },
     "63f218345990fedcddc400b1": {
-      "points": 6114,
+      "points": 6180,
       "animals": {
         "gergedan": 1,
         "puma": 2,
@@ -50,7 +51,8 @@
         "lynx": 1,
         "fare": 1,
         "orangutan": 2,
-        "leopar": 1
+        "leopar": 1,
+        "yaban domuzu": 1
       },
       "items": {
         "ejder kalbi": 1,
