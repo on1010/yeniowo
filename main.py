@@ -143,7 +143,7 @@ class Bot(BaseBot):
 
                         self.save_data()
 
-                        await self.highrise.chat(f"🎁 {sender.username} bota 100 gold gönderdi ve Mega Sandık kazandı!")
+                        await self.highrise.chat(f"🎁 {sender.username} bota 5 gold gönderdi ve Mega Sandık kazandı!")
                         await self.send_whisper_chunked(sender.id, "🎁 Mega Sandık kazandınız! !kullan mega_sandık ile açabilirsiniz.")
                     else:
                         await self.send_whisper_chunked(sender.id, f"💡 Mega Sandık için en az 5 gold göndermeniz gerekiyor! (Gönderilen: {tip.amount})")
