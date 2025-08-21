@@ -130,7 +130,7 @@ class Bot(BaseBot):
             # Bot'a tip gönderildi mi kontrol et
             if receiver.id == self.highrise.my_id:
                 print(f"Tip alındı: {sender.username} -> Tip türü: {type(tip)}, {tip}")
-                
+
                 # CurrencyItem kontrolü
                 if isinstance(tip, CurrencyItem):
                     if tip.type == "gold" and tip.amount >= 5:
@@ -149,13 +149,13 @@ class Bot(BaseBot):
                         await self.send_whisper_chunked(sender.id, "🎁 Mega Sandık kazandınız! !kullan mega_sandık ile açabilirsiniz.")
                     elif tip.type == "gold":
                         await self.send_whisper_chunked(sender.id, f"💡 Mega Sandık için en az 5 gold göndermeniz gerekiyor! (Gönderilen: {tip.amount})")
-                
+
                 # Item tipinde tip kontrolü
                 elif isinstance(tip, Item):
                     # Item tipindeki tipler için farklı kontrol
                     if hasattr(tip, 'id') and 'gold' in tip.id:
                         await self.highrise.chat(f"🎁 {sender.username} bota item gönderdi ve Mega Sandık kazandı!")
-                        
+
                         user_data = self.get_user_data(sender.id)
                         user_data["username"] = sender.username
 
@@ -166,7 +166,7 @@ class Bot(BaseBot):
 
                         self.save_data()
                         await self.send_whisper_chunked(sender.id, "🎁 Mega Sandık kazandınız! !kullan mega_sandık ile açabilirsiniz.")
-                
+
         except Exception as e:
             print(f"Tip error: {e}")
             # Hata durumunda da mega sandık ver (debug için)
@@ -254,11 +254,10 @@ DM'den !daily yazarak günlük ödülünüzü alın!
 • 24 saat cooldown süresi
 • Örnek: !daily
 
-🎁 MEGA SANDIK SİSTEMİ 🎁
-• Bota 100+ gold gönder = Mega Sandık kazan!
-• !kullan mega_sandık ile aç
-• İçinden: İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!
-• !slist ile sandık fiyatlarını gör
+🎁 SANDIK SİSTEMİ 🎁
+• Avlanırken %5 şansla Basit Sandık bulabilirsiniz!
+• !kullan basit_sandık ile açın
+• İçinden: Efsanevi hayvan, item, ünvan, yüzük veya 10K puan çıkar!
 
 💡 İTEMLER NASIL KULLANILIR?
 !çanta komutu ile itemlerinizi görün
@@ -580,11 +579,10 @@ DM'den !daily yazarak günlük ödülünüzü alın!
 • 24 saat cooldown süresi
 • Örnek: !daily
 
-🎁 MEGA SANDIK SİSTEMİ 🎁
-• Bota 100+ gold gönder = Mega Sandık kazan!
-• !kullan mega_sandık ile aç
-• İçinden: İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!
-• !slist ile sandık fiyatlarını gör
+🎁 SANDIK SİSTEMİ 🎁
+• Avlanırken %5 şansla Basit Sandık bulabilirsiniz!
+• !kullan basit_sandık ile açın
+• İçinden: Efsanevi hayvan, item, ünvan, yüzük veya 10K puan çıkar!
 
 💡 İTEMLER NASIL KULLANILIR?
 !çanta komutu ile itemlerinizi görün
@@ -1436,448 +1434,10 @@ Takılan itemler hayvanın gücünü artırır
             except ValueError:
                 await self.send_whisper_chunked(user.id, "❌ Geçerli bir sayı girin!")
 
-    async def accept_marriage(self, user: User, message: str):
-        """Evlenme kabul etme"""
-        parts = message.split()
-        if len(parts) < 2 or "@" not in parts[1]:
-            await self.send_whisper_chunked(user.id, "❌ Kullanım: !kabul_et @kullanıcı")
-            return
-
-        proposer_username = parts[1].replace("@", "")
-
-        # Kullanıcıya gelen evlenme teklifini bul
-        marriage_to_accept = None
-        for marriage_id, marriage in self.data["marriages"].items():
-            if (marriage.get("status") == "pending" and 
-                marriage.get("user2").lower() == user.username.lower() and
-                marriage.get("user1").lower() == proposer_username.lower()):
-                marriage_to_accept = marriage_id
-                break
-
-        if not marriage_to_accept:
-            await self.send_whisper_chunked(user.id, f"❌ {proposer_username} kullanıcısından evlenme teklifiniz bulunamadı!")
-            return
-
-        marriage_data = self.data["marriages"][marriage_to_accept]
-        ring_used = marriage_data.get("ring", "gümüş yüzük")
-
-        # Evliliği aktif yap
-        self.data["marriages"][marriage_to_accept]["status"] = "active"
-
-        # Her iki kullanıcının da divorced durumunu temizle, yüzük sil ve marriage_ring ekle
-        for uid, data in self.data["users"].items():
-            if data.get("username", "").lower() == proposer_username.lower():
-                if "divorced" in data:
-                    del data["divorced"]
-                data["marriage_ring"] = ring_used
-                # Yüzük sil
-                if ring_used in data.get("items", {}) and data["items"][ring_used] > 0:
-                    data["items"][ring_used] -= 1
-                    if data["items"][ring_used] <= 0:
-                        del data["items"][ring_used]
-            elif data.get("username", "").lower() == user.username.lower():
-                if "divorced" in data:
-                    del data["divorced"]
-                data["marriage_ring"] = ring_used
-
-        self.save_data()
-
-        await self.highrise.chat(f"💕 {proposer_username} ve {user.username} {ring_used.title()} ile evlendi! Tebrikler! 🎉")
-
-    async def inventory_command(self, user: User):
-        """Çanta komutu"""
-        user_data = self.get_user_data(user.id)
-
-        if not user_data.get("items"):
-            await self.send_whisper_chunked(user.id, "🎒 Çantanız boş! Market'ten item satın alabilirsiniz.")
-            return
-
-        inventory_text = "🎒 ÇANTANIZ 🎒\n\n"
-        has_items = False
-
-        for item_name, count in user_data["items"].items():
-            if count > 0:  # Sadece 0'dan fazla olan itemleri göster
-                has_items = True
-                item_data = None
-
-                # Sandık kontrolü
-                if item_name == "basit_sandık":
-                    inventory_text += f"📦 {item_name.title()}: {count}x\n"
-                    inventory_text += f"   Avlanırken %5 şansla bulunur\n"
-                    inventory_text += f"   !kullan basit_sandık ile aç\n"
-                    inventory_text += f"   Efsanevi hayvan, item, ünvan, yüzük veya 10K puan çıkar!\n\n"
-                    continue
-                elif item_name == "mega_sandık":
-                    inventory_text += f"🎁 {item_name.title()}: {count}x\n"
-                    inventory_text += f"   Bota 100+ gold gönder = Mega Sandık kazan!\n"
-                    inventory_text += f"   !kullan mega_sandık ile aç\n"
-                    inventory_text += f"   İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!\n\n"
-                    continue
-
-                # Item türünü bul
-                if item_name in market_items:
-                    item_data = market_items[item_name]
-                elif item_name in rings:
-                    item_data = rings[item_name]
-
-                if item_data:
-                    sell_price = int(item_data["price"] * 0.7)
-                    inventory_text += f"🛡️ {item_name.title()}: {count}x (Satış: {sell_price})\n"
-                    if "power_boost" in item_data:
-                        inventory_text += f"   Güç bonusu: +{item_data['power_boost']}\n"
-                    inventory_text += f"   {item_data['description']}\n\n"
-
-        if not has_items:
-            await self.send_whisper_chunked(user.id, "🎒 Çantanız boş! Market'ten item satın alabilirsiniz.")
-            return
-
-        inventory_text += "💡 Kullanım: !tak [item] [hayvan] | !çıkar [item] [hayvan] | !sat [item]"
-        await self.send_whisper_chunked(user.id, inventory_text)
-
-    async def equip_item_command(self, user: User, message: str):
-        """Item takma komutu"""
-        parts = message.split()
-        if len(parts) < 3:
-            await self.send_whisper_chunked(user.id, "❌ Kullanım: !tak [item] [hayvan]\nÖrnek: !tak kılıç aslan")
-            return
-
-        user_data = self.get_user_data(user.id)
-        item_name = parts[1].lower()
-        animal_name = " ".join(parts[2:]).lower()
-
-        # Item kontrolü
-        if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
-            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} itemin yok!")
-            return
-
-        # Hayvan kontrolü
-        if animal_name not in user_data.get("team", []):
-            await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} takımınızda değil!")
-            return
-
-        # Equipped items sistemi ekle
-        if "equipped_items" not in user_data:
-            user_data["equipped_items"] = {}
-
-        if animal_name not in user_data["equipped_items"]:
-            user_data["equipped_items"][animal_name] = []
-
-        # Maksimum item sayısı kontrolü
-        if len(user_data["equipped_items"][animal_name]) >= 3:
-            await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} hayvanına maksimum 3 item takabilirsiniz!")
-            return
-
-        # Zaten takılmış mı kontrol et
-        if item_name in user_data["equipped_items"][animal_name]:
-            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} zaten {animal_name.title()} hayvanına takılmış!")
-            return
-
-        # Item tak
-        user_data["equipped_items"][animal_name].append(item_name)
-        user_data["items"][item_name] -= 1
-        if user_data["items"][item_name] <= 0:
-            del user_data["items"][item_name]
-
-        self.save_data()
-        await self.send_whisper_chunked(user.id, f"✅ {item_name.title()} {animal_name.title()} hayvanına takıldı!")
-
-    async def sell_item_command(self, user: User, message: str):
-        """Item satma komutu"""
-        parts = message.split()
-        if len(parts) < 2:
-            await self.send_whisper_chunked(user.id, "❌ Kullanım: !sat [item]\nÖrnek: !sat kılıç")
-            return
-
-        user_data = self.get_user_data(user.id)
-        item_name = " ".join(parts[1:]).lower()
-
-        # Sandık satılamaz kontrolü
-        if item_name == "basit_sandık":
-            await self.send_whisper_chunked(user.id, "❌ Sandıklar satılamaz! !kullan basit_sandık ile açabilirsiniz.")
-            return
-
-        # Item kontrolü
-        if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
-            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} itemin yok!")
-            return
-
-        # Fiyat hesaplama (%70 geri alma)
-        sell_price = 0
-        if item_name in market_items:
-            sell_price = int(market_items[item_name]["price"] * 0.7)
-        elif item_name in rings:
-            sell_price = int(rings[item_name]["price"] * 0.7)
-
-        if sell_price <= 0:
-            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} satılamaz!")
-            return
-
-        # Item sat
-        user_data["items"][item_name] -= 1
-        if user_data["items"][item_name] <= 0:
-            del user_data["items"][item_name]
-
-        user_data["points"] += sell_price
-        self.save_data()
-
-        await self.send_whisper_chunked(user.id, f"💰 {item_name.title()} {sell_price} puana satıldı!")
-
-    async def use_item_command(self, user: User, message: str):
-        """Item kullanma komutu (sandık açma)"""
-        parts = message.split()
-        if len(parts) < 2:
-            await self.send_whisper_chunked(user.id, "❌ Kullanım: !kullan [item]\nÖrnek: !kullan basit_sandık veya !kullan mega_sandık")
-            return
-
-        user_data = self.get_user_data(user.id)
-        item_name = " ".join(parts[1:]).lower()
-
-        # Sandık kontrolü
-        if item_name not in ["basit_sandık", "mega_sandık"]:
-            await self.send_whisper_chunked(user.id, "❌ Sadece sandıkları kullanabilirsiniz! (basit_sandık, mega_sandık)")
-            return
-
-        # Sandık var mı kontrolü
-        if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
-            if item_name == "basit_sandık":
-                await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} yok! Avlanarak bulabilirsiniz (%5 şans)")
-            else:
-                await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} yok! Bota 100+ gold göndererek kazanabilirsiniz!")
-            return
-
-        # Sandık türüne göre aç
-        if item_name == "basit_sandık":
-            await self.open_basic_chest(user, user_data)
-        elif item_name == "mega_sandık":
-            await self.open_mega_chest(user, user_data)
-
-    async def open_basic_chest(self, user: User, user_data: dict):
-        """Basit sandık açma"""
-        # Sandığı sil
-        user_data["items"]["basit_sandık"] -= 1
-        if user_data["items"]["basit_sandık"] <= 0:
-            del user_data["items"]["basit_sandık"]
-
-        # Rastgele kategori seç
-        categories = ["hayvan", "item", "ünvan", "yüzük", "puan"]
-        selected_category = random.choice(categories)
-
-        result_msg = "📦 BASIT SANDIK AÇILDI! 📦\n\n"
-
-        if selected_category == "hayvan":
-            # Efsanevi hayvanlar
-            legendary_animals = [name for name, data in animals.items() if data["rarity"] == "efsanevi"]
-            selected_animal = random.choice(legendary_animals)
-
-            if selected_animal in user_data["animals"]:
-                user_data["animals"][selected_animal] += 1
-            else:
-                user_data["animals"][selected_animal] = 1
-
-            result_msg += f"🐾 Efsanevi Hayvan: {selected_animal.title()}!\nHayvan koleksiyonunuza eklendi!"
-
-        elif selected_category == "item":
-            # İlk 5 item
-            first_5_items = list(market_items.keys())[:5]
-            selected_item = random.choice(first_5_items)
-
-            if selected_item in user_data["items"]:
-                user_data["items"][selected_item] += 1
-            else:
-                user_data["items"][selected_item] = 1
-
-            result_msg += f"⚔️ İtem: {selected_item.title()}!\nÇantanıza eklendi!"
-
-        elif selected_category == "ünvan":
-            # İlk 2 ünvan (çırak hariç)
-            available_titles = ["soylu", "baron"]  # İlk 2 ünvan
-            selected_title = random.choice(available_titles)
-
-            if selected_title not in user_data.get("owned_titles", []):
-                user_data["owned_titles"].append(selected_title)
-                result_msg += f"👑 Ünvan: {titles[selected_title]['male']}/{titles[selected_title]['female']}!\nÜnvan koleksiyonunuza eklendi!"
-            else:
-                # Zaten sahipse puan ver
-                bonus_points = 5000
-                user_data["points"] += bonus_points
-                result_msg += f"👑 Ünvan: {titles[selected_title]['male']}/{titles[selected_title]['female']}!\nZaten sahipsiniz! +{bonus_points} bonus puan!"
-
-        elif selected_category == "yüzük":
-            # İlk 3 yüzük
-            first_3_rings = list(rings.keys())[:3]
-            selected_ring = random.choice(first_3_rings)
-
-            if selected_ring in user_data["items"]:
-                user_data["items"][selected_ring] += 1
-            else:
-                user_data["items"][selected_ring] = 1
-
-            result_msg += f"💍 Yüzük: {selected_ring.title()}!\nÇantanıza eklendi!"
-
-        elif selected_category == "puan":
-            # 10,000 puan
-            bonus_points = 10000
-            user_data["points"] += bonus_points
-            result_msg += f"💰 Puan: {bonus_points} puan!\nHesabınıza eklendi!"
-
-        result_msg += f"\n\n💎 Yeni bakiyeniz: {user_data['points']} puan"
-
-        self.save_data()
-        await self.send_whisper_chunked(user.id, result_msg)
-        await self.highrise.chat(f"📦 {user.username} bir Basit Sandık açtı!")
-
-    async def open_mega_chest(self, user: User, user_data: dict):
-        """Mega sandık açma"""
-        # Sandığı sil
-        user_data["items"]["mega_sandık"] -= 1
-        if user_data["items"]["mega_sandık"] <= 0:
-            del user_data["items"]["mega_sandık"]
-
-        # Rastgele kategori seç (en pahalı olanlar)
-        categories = ["ünvan", "item", "yüzük", "puan"]
-        selected_category = random.choice(categories)
-
-        result_msg = "🎁 MEGA SANDIK AÇILDI! 🎁\n\n"
-
-        if selected_category == "ünvan":
-            # İmparator ünvanı ver
-            if "imparator" not in user_data.get("owned_titles", []):
-                user_data["owned_titles"].append("imparator")
-                result_msg += f"👑 İMPARATOR ÜNVANI!\nÜnvan koleksiyonunuza eklendi!"
-            else:
-                # Zaten sahipse 5M puan ver
-                bonus_points = 5000000
-                user_data["points"] += bonus_points
-                result_msg += f"👑 İmparator Ünvanı!\nZaten sahipsiniz! +{bonus_points:,} bonus puan!"
-
-        elif selected_category == "item":
-            # En pahalı item (son item)
-            item_names = list(market_items.keys())
-            selected_item = item_names[-1]  # En son item en pahalısı
-
-            if selected_item in user_data["items"]:
-                user_data["items"][selected_item] += 1
-            else:
-                user_data["items"][selected_item] = 1
-
-            result_msg += f"⚔️ Premium İtem: {selected_item.title()}!\nÇantanıza eklendi!"
-
-        elif selected_category == "yüzük":
-            # En pahalı yüzük (son yüzük)
-            ring_names = list(rings.keys())
-            selected_ring = ring_names[-1]  # En son yüzük en pahalısı
-
-            if selected_ring in user_data["items"]:
-                user_data["items"][selected_ring] += 1
-            else:
-                user_data["items"][selected_ring] = 1
-
-            result_msg += f"💍 Premium Yüzük: {selected_ring.title()}!\nÇantanıza eklendi!"
-
-        elif selected_category == "puan":
-            # 5 milyon puan
-            bonus_points = 5000000
-            user_data["points"] += bonus_points
-            result_msg += f"💰 MEGA PUAN: {bonus_points:,} puan!\nHesabınıza eklendi!"
-
-        result_msg += f"\n\n💎 Yeni bakiyeniz: {user_data['points']:,} puan"
-
-        self.save_data()
-        await self.send_whisper_chunked(user.id, result_msg)
-        await self.highrise.chat(f"🎁 {user.username} bir MEGA SANDIK açtı!")
-
-    def calculate_animal_power(self, user_data, animal_name):
-        """Hayvanın toplam gücünü hesapla (item bonusları dahil)"""
-        base_power = animals[animal_name]["power"]
-        total_power = base_power
-
-        # Equipped itemler kontrolü
-        if "equipped_items" in user_data and animal_name in user_data["equipped_items"]:
-            for item_name in user_data["equipped_items"][animal_name]:
-                if item_name in market_items:
-                    total_power += market_items[item_name]["power_boost"]
-
-        return total_power
-
-    async def duel_command(self, user: User, message: str):
-        """Düello komutu"""
-        parts = message.split()
-        if len(parts) < 3 or "@" not in parts[1]:
-            await self.send_whisper_chunked(user.id, "❌ Kullanım: !düello @kullanıcı [puan]\nÖrnek: !düello @Asterace 500")
-            return
-
-        # Aktif düello kontrolü
-        if self.active_duels:
-            await self.send_whisper_chunked(user.id, "❌ Şu anda başka bir düello devam ediyor! Lütfen bekleyin.")
-            return
-
-        # Cooldown kontrolü
-        current_time = time.time()
-        if user.id in self.duel_cooldowns:
-            time_left = 300 - (current_time - self.duel_cooldowns[user.id])  # 5 dakika = 300 saniye
-            if time_left > 0:
-                minutes = int(time_left // 60)
-                seconds = int(time_left % 60)
-                await self.send_whisper_chunked(user.id, f"⏰ Henüz düello yapamazsınız! {minutes}:{seconds:02d} bekleyin.")
-                return
-
-        target_username = parts[1].replace("@", "")
-        try:
-            bet_amount = int(parts[2])
-        except ValueError:
-            await self.send_whisper_chunked(user.id, "❌ Geçerli bir puan miktarı girin!")
-            return
-
-        if bet_amount <= 0:
-            await self.send_whisper_chunked(user.id, "❌ Puan miktarı 0'dan büyük olmalı!")
-            return
-
-        user_data = self.get_user_data(user.id)
-
-        # Puan kontrolü
-        if user_data["points"] < bet_amount:
-            await self.send_whisper_chunked(user.id, f"❌ Yeterli puanınız yok! (Sahip olduğunuz: {user_data['points']})")
-            return
-
-        # Takım kontrolü
-        if not user_data.get("team"):
-            await self.send_whisper_chunked(user.id, "❌ Düello için takımınızda en az 1 hayvan olmalı!")
-            return
-
-        # Hedef kullanıcı kontrolü
-        target_user_data = None
-        for uid, data in self.data["users"].items():
-            if data.get("username", "").lower() == target_username.lower():
-                target_user_data = data
-                break
-
-        if not target_user_data:
-            await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısı bulunamadı!")
-            return
-
-        if target_user_data["points"] < bet_amount:
-            await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısının yeterli puanı yok!")
-            return
-
-        if not target_user_data.get("team"):
-            await self.send_whisper_chunked(user.id, f"❌ {target_username} kullanıcısının takımında hayvan yok!")
-            return
-
-        # Düello isteği oluştur
-        duel_id = f"{user.username}_{target_username}_{int(time.time())}"
-        self.duel_requests[duel_id] = {
-            "challenger": user.username,
-            "target": target_username,
-            "bet": bet_amount,
-            "timestamp": time.time()
-        }
-
-        await self.highrise.chat(f"⚔️ {user.username}, {target_username} kullanıcısına {bet_amount} puanlık düello teklif etti!\n{target_username}, kabul etmek için !onayla - reddetmek için !reddet yazın!")
-
     async def accept_duel(self, user: User, message: str):
         """Düello kabul etme"""
         parts = message.split()
-        if len(parts) < 2:
+        if len(parts) < 2 or "@" not in parts[1]:
             await self.send_whisper_chunked(user.id, "❌ Kullanım: !onayla @kullanıcı")
             return
 
@@ -1885,7 +1445,7 @@ Takılan itemler hayvanın gücünü artırır
 
         # Kullanıcıya gelen düello teklifini bul
         duel_to_accept = None
-        for duel_id, duel in list(self.duel_requests.items()):
+        for duel_id, duel in self.duel_requests.items():
             if duel["target"].lower() == user.username.lower() and duel["challenger"].lower() == challenger_username.lower():
                 duel_to_accept = duel_id
                 break
