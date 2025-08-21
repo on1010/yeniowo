@@ -1,7 +1,7 @@
 {
   "users": {
     "675f21fcecbfd6b18c0474f3": {
-      "points": 99893613,
+      "points": 99895613,
       "animals": {
         "kurt": 1,
         "aslan": 1,
@@ -709,7 +709,13 @@
       "title": "çırak",
       "gender": "male",
       "team": [],
-      "username": "snow__drop"
+      "username": "snow__drop",
+      "owned_titles": [
+        "çırak"
+      ],
+      "level": 1,
+      "experience": 0,
+      "marriage_ring": null
     },
     "68907facb31cbf43247d0352": {
       "points": 0,
@@ -2895,11 +2901,14 @@
       "marriage_ring": null
     },
     "6737bd8a45eccbae9ff572fb": {
-      "points": 2,
+      "points": 44,
       "animals": {
-        "hamster": 1
+        "hamster": 1,
+        "jaguar": 1
       },
-      "items": {},
+      "items": {
+        "basit_sandık": 1
+      },
       "title": "çırak",
       "gender": "male",
       "team": [],
@@ -2908,7 +2917,7 @@
         "çırak"
       ],
       "level": 1,
-      "experience": 1,
+      "experience": 22,
       "marriage_ring": null
     },
     "6586bbca7d2067d57a2e7a62": {
@@ -7369,6 +7378,100 @@
       "gender": "male",
       "team": [],
       "username": "Semaa60",
+      "owned_titles": [
+        "çırak"
+      ],
+      "level": 1,
+      "experience": 0,
+      "marriage_ring": null
+    },
+    "663a72e09eefd80d3d3a5d85": {
+      "points": 16,
+      "animals": {
+        "inek": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "BatuKeko",
+      "owned_titles": [
+        "çırak"
+      ],
+      "level": 1,
+      "experience": 8,
+      "marriage_ring": null
+    },
+    "6227c3566052dd5a75555cb0": {
+      "points": 56,
+      "animals": {
+        "köpekbalığı": 1
+      },
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "kekocu",
+      "owned_titles": [
+        "çırak"
+      ],
+      "level": 1,
+      "experience": 28,
+      "marriage_ring": null
+    },
+    "657dbaa00a761408739259cb": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "YESKAZz",
+      "owned_titles": [
+        "çırak"
+      ],
+      "level": 1,
+      "experience": 0,
+      "marriage_ring": null
+    },
+    "6784f13c624f07bf338a34ae": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "Mrs_Moon_",
+      "owned_titles": [
+        "çırak"
+      ],
+      "level": 1,
+      "experience": 0,
+      "marriage_ring": null
+    },
+    "68991772d30fc4d5785682b3": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "nisa_wq56",
+      "owned_titles": [
+        "çırak"
+      ],
+      "level": 1,
+      "experience": 0,
+      "marriage_ring": null
+    },
+    "67daabbadc9b98debfced107": {
+      "points": 0,
+      "animals": {},
+      "items": {},
+      "title": "çırak",
+      "gender": "male",
+      "team": [],
+      "username": "ISev4",
       "owned_titles": [
         "çırak"
       ],
