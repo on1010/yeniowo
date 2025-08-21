@@ -267,6 +267,7 @@ class Bot(BaseBot):
 !çanta - İtem çantanızı görün
 !tak [item] [hayvan] - Hayvana item tak
 !çıkar [item] [hayvan] - Hayvantan item çıkar
+!kullan [item] - Sandık gibi özel itemleri kullan
 !market - Market sistemini göster
 !satın_al [kategori] [isim] - Satın alma
 !profil - Profilini görüntüle
@@ -364,6 +365,10 @@ Takılan itemler hayvanın gücünü artırır
         elif message_lower.startswith("!sat"):
             await self.sell_item_command(user, message)
 
+        # Kullan komutu (sandık açma)
+        elif message_lower.startswith("!kullan"):
+            await self.use_item_command(user, message)
+
         # Ünvan komutları
         elif message_lower == "!ünvan":
             await self.show_titles_command(user)
@@ -403,10 +408,10 @@ Takılan itemler hayvanın gücünü artırır
         """Av komutu"""
         user_data = self.get_user_data(user.id)
 
-        # Cooldown kontrolü
+        # Cooldown kontrolü (1 dakika)
         current_time = time.time()
         if user.id in self.hunt_cooldowns:
-            time_left = 120 - (current_time - self.hunt_cooldowns[user.id])
+            time_left = 60 - (current_time - self.hunt_cooldowns[user.id])
             if time_left > 0:
                 minutes = int(time_left // 60)
                 seconds = int(time_left % 60)
@@ -469,10 +474,23 @@ Takılan itemler hayvanın gücünü artırır
             # Seviye atladı mı kontrol et
             level_up = self.calculate_level_up(user_data)
 
+            # %5 şansla sandık bulma
+            chest_found = False
+            if random.randint(1, 100) <= 5:  # %5 şans
+                chest_found = True
+                if "basit_sandık" in user_data["items"]:
+                    user_data["items"]["basit_sandık"] += 1
+                else:
+                    user_data["items"]["basit_sandık"] = 1
+
             self.save_data()
 
             result_msg = f"🎉 {formatted_name} {animal_name.upper()} yakaladı! (+{points_earned} puan)"
             whisper_msg = f"🎉 {animal_name.upper()} yakaladınız! +{points_earned} puan +{exp_earned} deneyim"
+
+            if chest_found:
+                result_msg += f" 📦 SANDIK BULDU!"
+                whisper_msg += f"\n📦 Basit Sandık buldunuz! (!kullan basit_sandık ile açabilirsiniz)"
 
             if level_up:
                 result_msg += f" 📈 LEVEL UP! Seviye {user_data['level']}!"
@@ -1188,6 +1206,15 @@ Takılan itemler hayvanın gücünü artırır
             if count > 0:  # Sadece 0'dan fazla olan itemleri göster
                 has_items = True
                 item_data = None
+                
+                # Sandık kontrolü
+                if item_name == "basit_sandık":
+                    inventory_text += f"📦 {item_name.title()}: {count}x\n"
+                    inventory_text += f"   Avlanırken %5 şansla bulunur\n"
+                    inventory_text += f"   !kullan basit_sandık ile aç\n"
+                    inventory_text += f"   Efsanevi hayvan, item, ünvan, yüzük veya 10K puan çıkar!\n\n"
+                    continue
+                
                 # Item türünü bul
                 if item_name in market_items:
                     item_data = market_items[item_name]
@@ -1265,6 +1292,11 @@ Takılan itemler hayvanın gücünü artırır
         user_data = self.get_user_data(user.id)
         item_name = " ".join(parts[1:]).lower()
 
+        # Sandık satılamaz kontrolü
+        if item_name == "basit_sandık":
+            await self.send_whisper_chunked(user.id, "❌ Sandıklar satılamaz! !kullan basit_sandık ile açabilirsiniz.")
+            return
+
         # Item kontrolü
         if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
             await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} itemin yok!")
@@ -1290,6 +1322,104 @@ Takılan itemler hayvanın gücünü artırır
         self.save_data()
 
         await self.send_whisper_chunked(user.id, f"💰 {item_name.title()} {sell_price} puana satıldı!")
+
+    async def use_item_command(self, user: User, message: str):
+        """Item kullanma komutu (sandık açma)"""
+        parts = message.split()
+        if len(parts) < 2:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !kullan [item]\nÖrnek: !kullan basit_sandık")
+            return
+
+        user_data = self.get_user_data(user.id)
+        item_name = " ".join(parts[1:]).lower()
+
+        # Sandık kontrolü
+        if item_name != "basit_sandık":
+            await self.send_whisper_chunked(user.id, "❌ Sadece sandıkları kullanabilirsiniz!")
+            return
+
+        # Sandık var mı kontrolü
+        if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
+            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} yok! Avlanarak bulabilirsiniz (%5 şans)")
+            return
+
+        # Sandık aç
+        await self.open_basic_chest(user, user_data)
+
+    async def open_basic_chest(self, user: User, user_data: dict):
+        """Basit sandık açma"""
+        # Sandığı sil
+        user_data["items"]["basit_sandık"] -= 1
+        if user_data["items"]["basit_sandık"] <= 0:
+            del user_data["items"]["basit_sandık"]
+
+        # Rastgele kategori seç
+        categories = ["hayvan", "item", "ünvan", "yüzük", "puan"]
+        selected_category = random.choice(categories)
+        
+        result_msg = "📦 BASIT SANDIK AÇILDI! 📦\n\n"
+
+        if selected_category == "hayvan":
+            # Efsanevi hayvanlar
+            legendary_animals = [name for name, data in animals.items() if data["rarity"] == "efsanevi"]
+            selected_animal = random.choice(legendary_animals)
+            
+            if selected_animal in user_data["animals"]:
+                user_data["animals"][selected_animal] += 1
+            else:
+                user_data["animals"][selected_animal] = 1
+                
+            result_msg += f"🐾 Efsanevi Hayvan: {selected_animal.title()}!\nHayvan koleksiyonunuza eklendi!"
+
+        elif selected_category == "item":
+            # İlk 5 item
+            first_5_items = list(market_items.keys())[:5]
+            selected_item = random.choice(first_5_items)
+            
+            if selected_item in user_data["items"]:
+                user_data["items"][selected_item] += 1
+            else:
+                user_data["items"][selected_item] = 1
+                
+            result_msg += f"⚔️ İtem: {selected_item.title()}!\nÇantanıza eklendi!"
+
+        elif selected_category == "ünvan":
+            # İlk 2 ünvan (çırak hariç)
+            available_titles = ["soylu", "baron"]  # İlk 2 ünvan
+            selected_title = random.choice(available_titles)
+            
+            if selected_title not in user_data.get("owned_titles", []):
+                user_data["owned_titles"].append(selected_title)
+                result_msg += f"👑 Ünvan: {titles[selected_title]['male']}/{titles[selected_title]['female']}!\nÜnvan koleksiyonunuza eklendi!"
+            else:
+                # Zaten sahipse puan ver
+                bonus_points = 5000
+                user_data["points"] += bonus_points
+                result_msg += f"👑 Ünvan: {titles[selected_title]['male']}/{titles[selected_title]['female']}!\nZaten sahipsiniz! +{bonus_points} bonus puan!"
+
+        elif selected_category == "yüzük":
+            # İlk 3 yüzük
+            first_3_rings = list(rings.keys())[:3]
+            selected_ring = random.choice(first_3_rings)
+            
+            if selected_ring in user_data["items"]:
+                user_data["items"][selected_ring] += 1
+            else:
+                user_data["items"][selected_ring] = 1
+                
+            result_msg += f"💍 Yüzük: {selected_ring.title()}!\nÇantanıza eklendi!"
+
+        elif selected_category == "puan":
+            # 10,000 puan
+            bonus_points = 10000
+            user_data["points"] += bonus_points
+            result_msg += f"💰 Puan: {bonus_points} puan!\nHesabınıza eklendi!"
+
+        result_msg += f"\n\n💎 Yeni bakiyeniz: {user_data['points']} puan"
+        
+        self.save_data()
+        await self.send_whisper_chunked(user.id, result_msg)
+        await self.highrise.chat(f"📦 {user.username} bir Basit Sandık açtı!")
 
     def calculate_animal_power(self, user_data, animal_name):
         """Hayvanın toplam gücünü hesapla (item bonusları dahil)"""
@@ -1611,7 +1741,7 @@ Takılan itemler hayvanın gücünü artırır
         """50 saniyede bir otomatik bilgi mesajları gönder"""
         info_messages = [
             "🎮 !yardım yazarak tüm komutları görebilirsiniz!",
-            "🏹 !av komutu ile avlanıp hayvan toplayabilirsiniz!",
+            "🏹 !av komutu ile avlanıp hayvan toplayabilirsiniz! (1 dakika cooldown)",
             "🦁 !zoo komutu ile hayvan koleksiyonunuzu yönetebilirsiniz!",
             "⚔️ !düello komutu ile diğer oyuncularla düello yapabilirsiniz!",
             "🎰 DM'den !slot [bahis] yazarak slot oynayabilirsiniz! (50-10,000 puan)",
@@ -1621,7 +1751,9 @@ Takılan itemler hayvanın gücünü artırır
             "💸 !puan_gönder ile diğer oyunculara puan gönderebilirsiniz!",
             "📈 Hayvan avlayarak deneyim kazanın ve seviye atlayın!",
             "⚡ !çıkar komutu ile hayvanlarınızdan item çıkarabilirsiniz!",
-            "🎯 Slot'ta %10 jackpot şansı! MEGA JACKPOT için şansınızı deneyin!"
+            "🎯 Slot'ta %10 jackpot şansı! MEGA JACKPOT için şansınızı deneyin!",
+            "📦 Avlanırken %5 şansla Basit Sandık bulabilirsiniz!",
+            "🎁 !kullan basit_sandık ile sandığınızı açıp ödülünüzü alın!"
         ]
 
         while True:
