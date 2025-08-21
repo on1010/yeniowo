@@ -25,6 +25,7 @@ class Bot(BaseBot):
         self.duel_requests = {}  # Düello istekleri
         self.duel_cooldowns = {}  # Düello cooldown'ları
         self.slot_cooldowns = {}  # Slot oyunu cooldown'ları
+        self.daily_cooldowns = {}  # Günlük ödül cooldown'ları
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -172,9 +173,12 @@ class Bot(BaseBot):
 
                     await self.play_slot_dm(user_id, conversation_id, bet_amount)
 
+                elif message_lower == "!daily":
+                    await self.claim_daily_reward(user_id, conversation_id)
+
                 elif message_lower == "!yardım" or message_lower == "!help":
                     help_text = """🎮 OYUN KOMUTLARI 🎮
-!av - Avlanmaya çık (2 dakika cooldown)
+!av - Avlanmaya çık (1 dakika cooldown)
 !zoo - Hayvan koleksiyonunu görüntüle
 !zoo ekle [hayvan] - Takıma hayvan ekle (max 5)
 !zoo çıkar [hayvan] - Takımdan hayvan çıkar
@@ -210,6 +214,12 @@ DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
   🏆 ÜÇLÜ: 5x çarpan
   ✨ İKİLİ: 1.5x çarpan (%30 şans)
 • Örnek: !slot 500
+
+💰 GÜNLÜK ÖDÜL SİSTEMİ 💰
+DM'den !daily yazarak günlük ödülünüzü alın!
+• Günde bir kez 1000 puan kazanın
+• 24 saat cooldown süresi
+• Örnek: !daily
 
 🎁 MEGA SANDIK SİSTEMİ 🎁
 • Bota 100+ gold gönder = Mega Sandık kazan!
@@ -258,6 +268,38 @@ Mega Sandık: En değerli ödülleri içerir!"""
 
         except Exception as e:
             print(f"DM error: {e}")
+
+    async def claim_daily_reward(self, user_id: str, conversation_id: str):
+        """Günlük ödül talebi"""
+        try:
+            user_data = self.get_user_data(user_id)
+            username = user_data.get("username", "Unknown")
+
+            current_time = time.time()
+
+            # Cooldown kontrolü (24 saat)
+            if user_id in self.daily_cooldowns:
+                time_left = 86400 - (current_time - self.daily_cooldowns[user_id])  # 24 saat = 86400 saniye
+                if time_left > 0:
+                    hours = int(time_left // 3600)
+                    minutes = int((time_left % 3600) // 60)
+                    seconds = int(time_left % 60)
+                    await self.highrise.send_message(conversation_id, f"⏰ Günlük ödülünüz için lütfen {hours} saat, {minutes} dakika ve {seconds} saniye daha bekleyin!")
+                    return
+
+            # Ödülü ver
+            reward_amount = 1000
+            user_data["points"] += reward_amount
+            self.save_data()
+
+            # Cooldown'u güncelle
+            self.daily_cooldowns[user_id] = current_time
+
+            await self.highrise.send_message(conversation_id, f"💰 Günlük ödülünüz olan {reward_amount} puan hesabınıza eklendi! Yarın tekrar alabilirsiniz.")
+
+        except Exception as e:
+            print(f"Daily reward error: {e}")
+            await self.highrise.send_message(conversation_id, "❌ Günlük ödülünüzü alırken bir hata oluştu!")
 
     async def play_slot_dm(self, user_id: str, conversation_id: str, bet_amount: int = 50):
         """DM'de slot oyunu oyna"""
@@ -462,7 +504,7 @@ Mega Sandık: En değerli ödülleri içerir!"""
         # Yardım komutu
         elif message_lower == "!yardım" or message_lower == "!help":
             help_text = """🎮 OYUN KOMUTLARI 🎮
-!av - Avlanmaya çık (2 dakika cooldown)
+!av - Avlanmaya çık (1 dakika cooldown)
 !zoo - Hayvan koleksiyonunu görüntüle
 !zoo ekle [hayvan] - Takıma hayvan ekle (max 5)
 !zoo çıkar [hayvan] - Takımdan hayvan çıkar
@@ -498,6 +540,12 @@ DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
   🏆 ÜÇLÜ: 5x çarpan
   ✨ İKİLİ: 1.5x çarpan (%30 şans)
 • Örnek: !slot 500
+
+💰 GÜNLÜK ÖDÜL SİSTEMİ 💰
+DM'den !daily yazarak günlük ödülünüzü alın!
+• Günde bir kez 1000 puan kazanın
+• 24 saat cooldown süresi
+• Örnek: !daily
 
 🎁 MEGA SANDIK SİSTEMİ 🎁
 • Bota 100+ gold gönder = Mega Sandık kazan!
@@ -1355,10 +1403,17 @@ Takılan itemler hayvanın gücünü artırır
             except ValueError:
                 await self.send_whisper_chunked(user.id, "❌ Geçerli bir sayı girin!")
 
-    async def accept_duel(self, user: User, message: str):
-        """Düello kabul etme"""
-        # Kullanıcıya gelen düello teklifini bul
-        duel_to_accept = None
+    async def accept_marriage(self, user: User, message: str):
+        """Evlenme kabul etme"""
+        parts = message.split()
+        if len(parts) < 2 or "@" not in parts[1]:
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !kabul_et @kullanıcı")
+            return
+
+        proposer_username = parts[1].replace("@", "")
+
+        # Kullanıcıya gelen evlenme teklifini bul
+        marriage_to_accept = None
         for marriage_id, marriage in self.data["marriages"].items():
             if (marriage.get("status") == "pending" and 
                 marriage.get("user2").lower() == user.username.lower() and
@@ -2034,6 +2089,7 @@ Takılan itemler hayvanın gücünü artırır
             "🦁 !zoo komutu ile hayvan koleksiyonunuzu yönetebilirsiniz!",
             "⚔️ !düello komutu ile diğer oyuncularla düello yapabilirsiniz!",
             "🎰 DM'den !slot [bahis] yazarak slot oynayabilirsiniz! (50-10,000 puan)",
+            "💰 DM'den !daily yazarak günlük ödülünüzü alın! (24 saat cooldown)",
             "💍 !market yüzük ile evlilik yüzüğü satın alabilirsiniz!",
             "👑 !market ünvan ile farklı ünvanlar satın alabilirsiniz!",
             "🛡️ !çanta ile itemlerinizi görüp hayvanlarınıza takabilirsiniz!",
