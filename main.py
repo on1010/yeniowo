@@ -1,3 +1,8 @@
+[
+  {"old_str": "- Admin komutları ile bot yönetimi\n- Ünvana göre nadir hayvan yakalama bonusu\n- MEGA SANDIK SİSTEMİ: 100+ gold gönder, mega sandık kazan!\n\nKullanabileceğiniz komutlar için !yardım yazın!\nSeviye sistemi: Hayvan avlayarak deneyim kazanın!\nÜnvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!\nMega Sandık: En değerli ödülleri içerir!", "new_str": "- Admin komutları ile bot yönetimi\n- Ünvana göre nadir hayvan yakalama bonusu\n\nKullanabileceğiniz komutlar için !yardım yazın!\nSeviye sistemi: Hayvan avlayarak deneyim kazanın!\nÜnvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!"}
+]
+```
+```python
 from highrise import *
 from highrise.models import *
 from asyncio import run as arun
@@ -290,12 +295,10 @@ Temel özellikleri şunlardır:
 - Puanlama sistemi ve profiller
 - Admin komutları ile bot yönetimi
 - Ünvana göre nadir hayvan yakalama bonusu
-- MEGA SANDIK SİSTEMİ: 100+ gold gönder, mega sandık kazan!
 
 Kullanabileceğiniz komutlar için !yardım yazın!
 Seviye sistemi: Hayvan avlayarak deneyim kazanın!
-Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!
-Mega Sandık: En değerli ödülleri içerir!"""
+Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!"""
                     await self.highrise.send_message(conversation_id, info_text)
 
         except Exception as e:
@@ -1691,11 +1694,7 @@ Takılan itemler hayvanın gücünü artırır
             "⚡ !çıkar komutu ile hayvanlarınızdan item çıkarabilirsiniz!",
             "🎯 Slot'ta %10 jackpot şansı! MEGA JACKPOT için şansınızı deneyin!",
             "📦 Avlanırken %5 şansla Basit Sandık bulabilirsiniz!",
-            "🎁 !kullan basit_sandık ile sandığınızı açıp ödülünüzü alın!",
-            "💎 MEGA SANDIK: Bota 100+ gold gönder ve mega sandık kazan!",
-            "🎁 Mega Sandık'tan imparator ünvanı, en pahalı itemler veya 5M puan çıkar!",
-            "📋 !slist ile sandık fiyatlarını ve özelliklerini görün!",
-            "💰 DM'den !yardım ve !bilgi komutlarını da kullanabilirsiniz!"
+            "🎁 !kullan basit_sandık ile sandığınızı açıp ödülünüzü alın!"
         ]
 
         while True:
@@ -1744,12 +1743,8 @@ Takılan itemler hayvanın gücünü artırır
 • Avlanırken %5 şansla bulunur
 • İçerik: Efsanevi hayvan, item, ünvan, yüzük veya 10K puan
 
-🎁 Mega Sandık: 100 GOLD
-• Bota 100+ gold gönder = Mega Sandık kazan!
-• İçerik: İmparator ünvanı, en pahalı item/yüzük veya 5M puan
-
 💡 Sandıkları !kullan [sandık_ismi] ile açabilirsiniz!
-Örnek: !kullan mega_sandık"""
+Örnek: !kullan basit_sandık"""
         await self.send_whisper_chunked(user.id, chest_text)
 
     async def info_command(self, user: User):
@@ -1768,12 +1763,10 @@ Temel özellikleri şunlardır:
 - Puanlama sistemi ve profiller
 - Admin komutları ile bot yönetimi
 - Ünvana göre nadir hayvan yakalama bonusu
-- MEGA SANDIK SİSTEMİ: 100+ gold gönder, mega sandık kazan!
 
 Kullanabileceğiniz komutlar için !yardım yazın!
 Seviye sistemi: Hayvan avlayarak deneyim kazanın!
-Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!
-Mega Sandık: En değerli ödülleri içerir!"""
+Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!"""
         await self.send_whisper_chunked(user.id, info_text)
 
 
