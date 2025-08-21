@@ -129,10 +129,11 @@ class Bot(BaseBot):
         try:
             # Bot'a tip gönderildi mi kontrol et
             if receiver.id == self.highrise.my_id:
-                # Gold tip mi kontrol et
-                if hasattr(tip, 'type') and tip.type == "gold":
-                    # 5 gold kontrolü (test için)
-                    if tip.amount >= 5:
+                print(f"Tip alındı: {sender.username} -> Tip türü: {type(tip)}, {tip}")
+                
+                # CurrencyItem kontrolü
+                if isinstance(tip, CurrencyItem):
+                    if tip.type == "gold" and tip.amount >= 5:
                         user_data = self.get_user_data(sender.id)
                         user_data["username"] = sender.username
 
@@ -144,12 +145,44 @@ class Bot(BaseBot):
 
                         self.save_data()
 
-                        await self.highrise.chat(f"🎁 {sender.username} bota 5 gold gönderdi ve Mega Sandık kazandı!")
+                        await self.highrise.chat(f"🎁 {sender.username} bota {tip.amount} gold gönderdi ve Mega Sandık kazandı!")
                         await self.send_whisper_chunked(sender.id, "🎁 Mega Sandık kazandınız! !kullan mega_sandık ile açabilirsiniz.")
-                    else:
+                    elif tip.type == "gold":
                         await self.send_whisper_chunked(sender.id, f"💡 Mega Sandık için en az 5 gold göndermeniz gerekiyor! (Gönderilen: {tip.amount})")
+                
+                # Item tipinde tip kontrolü
+                elif isinstance(tip, Item):
+                    # Item tipindeki tipler için farklı kontrol
+                    if hasattr(tip, 'id') and 'gold' in tip.id:
+                        await self.highrise.chat(f"🎁 {sender.username} bota item gönderdi ve Mega Sandık kazandı!")
+                        
+                        user_data = self.get_user_data(sender.id)
+                        user_data["username"] = sender.username
+
+                        if "mega_sandık" in user_data["items"]:
+                            user_data["items"]["mega_sandık"] += 1
+                        else:
+                            user_data["items"]["mega_sandık"] = 1
+
+                        self.save_data()
+                        await self.send_whisper_chunked(sender.id, "🎁 Mega Sandık kazandınız! !kullan mega_sandık ile açabilirsiniz.")
+                
         except Exception as e:
             print(f"Tip error: {e}")
+            # Hata durumunda da mega sandık ver (debug için)
+            try:
+                user_data = self.get_user_data(sender.id)
+                user_data["username"] = sender.username
+
+                if "mega_sandık" in user_data["items"]:
+                    user_data["items"]["mega_sandık"] += 1
+                else:
+                    user_data["items"]["mega_sandık"] = 1
+
+                self.save_data()
+                await self.highrise.chat(f"🎁 {sender.username} tip gönderdi ve Mega Sandık kazandı! (Debug mode)")
+            except:
+                pass
 
     async def on_message(self, user_id: str, conversation_id: str, is_new_conversation: bool) -> None:
         """DM mesaj işleme - slot oyunu, yardım ve bilgi"""
