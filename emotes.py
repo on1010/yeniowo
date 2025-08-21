@@ -1,4 +1,5 @@
 
+
 # Hayvanlar listesi (güç seviyelerine göre)
 animals = {
     # Çok Yaygın (1-10 güç)
@@ -29,7 +30,7 @@ animals = {
     "puma": {"power": 17, "rarity": "yaygın"},
     "lynx": {"power": 16, "rarity": "yaygın"},
     "geyik": {"power": 12, "rarity": "yaygın"},
-    "yaban domuzu": {"power": 14, "rarity": "yaygın"},
+    "yaban_domuzu": {"power": 14, "rarity": "yaygın"},
     "maymun": {"power": 13, "rarity": "yaygın"},
     "orangutan": {"power": 16, "rarity": "yaygın"},
     "ahtapot": {"power": 11, "rarity": "yaygın"},
@@ -50,22 +51,21 @@ animals = {
     "cobra": {"power": 35, "rarity": "nadir"},
     "karakuş": {"power": 32, "rarity": "nadir"},
     "şahin": {"power": 34, "rarity": "nadir"},
-    "kartal": {"power": 33, "rarity": "nadir"},
     "bozkurt": {"power": 39, "rarity": "nadir"},
-    "polar ayı": {"power": 42, "rarity": "nadir"},
+    "polar_ayı": {"power": 42, "rarity": "nadir"},
     "grizzly": {"power": 41, "rarity": "nadir"},
     "panter": {"power": 38, "rarity": "nadir"},
-    "snow leopar": {"power": 36, "rarity": "nadir"},
-    "siberian kaplan": {"power": 45, "rarity": "nadir"},
-    "bengal kaplan": {"power": 43, "rarity": "nadir"},
-    "beyaz aslan": {"power": 40, "rarity": "nadir"},
-    "mega köpekbalığı": {"power": 50, "rarity": "nadir"},
-    "dev ahtapot": {"power": 48, "rarity": "nadir"},
+    "snow_leopar": {"power": 36, "rarity": "nadir"},
+    "siberian_kaplan": {"power": 45, "rarity": "nadir"},
+    "bengal_kaplan": {"power": 43, "rarity": "nadir"},
+    "beyaz_aslan": {"power": 40, "rarity": "nadir"},
+    "mega_köpekbalığı": {"power": 50, "rarity": "nadir"},
+    "dev_ahtapot": {"power": 48, "rarity": "nadir"},
     "orca": {"power": 47, "rarity": "nadir"},
-    "mavi balina": {"power": 46, "rarity": "nadir"},
-    "hammer köpekbalığı": {"power": 44, "rarity": "nadir"},
-    "büyük beyaz": {"power": 52, "rarity": "nadir"},
-    "kral kobra": {"power": 49, "rarity": "nadir"},
+    "mavi_balina": {"power": 46, "rarity": "nadir"},
+    "hammer_köpekbalığı": {"power": 44, "rarity": "nadir"},
+    "büyük_beyaz": {"power": 52, "rarity": "nadir"},
+    "kral_kobra": {"power": 49, "rarity": "nadir"},
     "anakonda": {"power": 51, "rarity": "nadir"},
 
     # Efsanevi (61-100 güç)
@@ -84,13 +84,13 @@ animals = {
     "behemoth": {"power": 80, "rarity": "efsanevi"},
     "roc": {"power": 79, "rarity": "efsanevi"},
     "phoenix": {"power": 83, "rarity": "efsanevi"},
-    "ice dragon": {"power": 90, "rarity": "efsanevi"},
-    "fire dragon": {"power": 92, "rarity": "efsanevi"},
-    "lightning dragon": {"power": 88, "rarity": "efsanevi"},
-    "shadow dragon": {"power": 94, "rarity": "efsanevi"},
-    "golden griffin": {"power": 86, "rarity": "efsanevi"},
-    "silver unicorn": {"power": 84, "rarity": "efsanevi"},
-    "crystal phoenix": {"power": 87, "rarity": "efsanevi"},
+    "ice_dragon": {"power": 90, "rarity": "efsanevi"},
+    "fire_dragon": {"power": 92, "rarity": "efsanevi"},
+    "lightning_dragon": {"power": 88, "rarity": "efsanevi"},
+    "shadow_dragon": {"power": 94, "rarity": "efsanevi"},
+    "golden_griffin": {"power": 86, "rarity": "efsanevi"},
+    "silver_unicorn": {"power": 84, "rarity": "efsanevi"},
+    "crystal_phoenix": {"power": 87, "rarity": "efsanevi"},
     "nightmare": {"power": 81, "rarity": "efsanevi"},
     "banshee": {"power": 75, "rarity": "efsanevi"},
     "valkyrie": {"power": 89, "rarity": "efsanevi"},
@@ -105,24 +105,24 @@ animals = {
     "tiamat": {"power": 145, "rarity": "mitolojik"},
     "jormungandr": {"power": 150, "rarity": "mitolojik"},
     "ouroboros": {"power": 155, "rarity": "mitolojik"},
-    "yamata no orochi": {"power": 160, "rarity": "mitolojik"},
+    "yamata_no_orochi": {"power": 160, "rarity": "mitolojik"},
     "fafnir": {"power": 165, "rarity": "mitolojik"},
     "nidhogg": {"power": 170, "rarity": "mitolojik"},
     "smaug": {"power": 175, "rarity": "mitolojik"},
-    "ancient dragon": {"power": 180, "rarity": "mitolojik"},
-    "cosmic dragon": {"power": 190, "rarity": "mitolojik"},
-    "void dragon": {"power": 200, "rarity": "mitolojik"},
-    "omega dragon": {"power": 250, "rarity": "mitolojik"},
-    "alpha phoenix": {"power": 180, "rarity": "mitolojik"},
-    "primordial kraken": {"power": 185, "rarity": "mitolojik"},
-    "world serpent": {"power": 195, "rarity": "mitolojik"},
+    "ancient_dragon": {"power": 180, "rarity": "mitolojik"},
+    "cosmic_dragon": {"power": 190, "rarity": "mitolojik"},
+    "void_dragon": {"power": 200, "rarity": "mitolojik"},
+    "omega_dragon": {"power": 250, "rarity": "mitolojik"},
+    "alpha_phoenix": {"power": 180, "rarity": "mitolojik"},
+    "primordial_kraken": {"power": 185, "rarity": "mitolojik"},
+    "world_serpent": {"power": 195, "rarity": "mitolojik"},
     "titan": {"power": 220, "rarity": "mitolojik"},
-    "god beast": {"power": 300, "rarity": "mitolojik"},
-    "celestial dragon": {"power": 275, "rarity": "mitolojik"},
-    "infernal dragon": {"power": 280, "rarity": "mitolojik"},
-    "divine phoenix": {"power": 260, "rarity": "mitolojik"},
-    "eternal griffin": {"power": 240, "rarity": "mitolojik"},
-    "supreme unicorn": {"power": 230, "rarity": "mitolojik"},
+    "god_beast": {"power": 300, "rarity": "mitolojik"},
+    "celestial_dragon": {"power": 275, "rarity": "mitolojik"},
+    "infernal_dragon": {"power": 280, "rarity": "mitolojik"},
+    "divine_phoenix": {"power": 260, "rarity": "mitolojik"},
+    "eternal_griffin": {"power": 240, "rarity": "mitolojik"},
+    "supreme_unicorn": {"power": 230, "rarity": "mitolojik"},
 }
 
 # Drop rate'ler (yüzde)
@@ -133,91 +133,93 @@ drop_rates = {
     "yaygın": 81.5       # %81.5
 }
 
-# Market eşyaları
+# Market eşyaları (fiyatlar artırıldı)
 market_items = {
     "kılıç": {
-        "price": 500,
+        "price": 1500,
         "power_boost": 10,
         "description": "Saldırı gücünü +10 artırır"
     },
     "kalkan": {
-        "price": 400,
+        "price": 1200,
         "power_boost": 8,
         "description": "Savunma gücünü +8 artırır"
     },
     "zırh": {
-        "price": 800,
+        "price": 2400,
         "power_boost": 15,
         "description": "Genel gücü +15 artırır"
     },
     "kristal": {
-        "price": 1200,
+        "price": 3600,
         "power_boost": 20,
         "description": "Büyülü kristal, gücü +20 artırır"
     },
-    "rune taşı": {
-        "price": 1500,
+    "rune_taşı": {
+        "price": 4500,
         "power_boost": 25,
         "description": "Antik güç, gücü +25 artırır"
     },
-    "ejder kalbi": {
-        "price": 2000,
+    "ejder_kalbi": {
+        "price": 6000,
         "power_boost": 30,
         "description": "Efsanevi güç, gücü +30 artırır"
     },
-    "titan eldiveni": {
-        "price": 3000,
+    "titan_eldiveni": {
+        "price": 9000,
         "power_boost": 40,
         "description": "Titanların gücü, gücü +40 artırır"
     },
-    "tanrı silahı": {
-        "price": 5000,
+    "tanrı_silahı": {
+        "price": 15000,
         "power_boost": 60,
         "description": "Tanrısal güç, gücü +60 artırır"
     },
-    "sonsuzluk taşı": {
-        "price": 10000,
+    "sonsuzluk_taşı": {
+        "price": 30000,
         "power_boost": 100,
         "description": "Sonsuz güç, gücü +100 artırır"
     }
 }
 
-# Ünvanlar
+# Ünvanlar (fiyatlar artırıldı ve diva eklendi)
 titles = {
     "çırak": {"price": 0, "male": "Çırak", "female": "Çırak", "color": "white"},
-    "soylu": {"price": 2000, "male": "Soylu", "female": "Soylu", "color": "#98FB98"},
-    "baron": {"price": 5000, "male": "Baron", "female": "Baroness", "color": "#87CEEB"},
-    "kont": {"price": 10000, "male": "Kont", "female": "Kontes", "color": "#DDA0DD"},
-    "dük": {"price": 20000, "male": "Dük", "female": "Düşes", "color": "#F0E68C"},
-    "prens": {"price": 40000, "male": "Prens", "female": "Prenses", "color": "#FFB6C1"},
-    "kral": {"price": 80000, "male": "Kral", "female": "Kraliçe", "color": "#FFD700"},
-    "imparator": {"price": 150000, "male": "İmparator", "female": "İmparatoriçe", "color": "#FF6347"}
+    "soylu": {"price": 5000, "male": "Soylu", "female": "Soylu", "color": "#98FB98"},
+    "baron": {"price": 12000, "male": "Baron", "female": "Baroness", "color": "#87CEEB"},
+    "diva": {"price": 10000000, "male": "Diva", "female": "Diva", "color": "#FF69B4"},
+    "kont": {"price": 25000, "male": "Kont", "female": "Kontes", "color": "#DDA0DD"},
+    "dük": {"price": 50000, "male": "Dük", "female": "Düşes", "color": "#F0E68C"},
+    "prens": {"price": 100000, "male": "Prens", "female": "Prenses", "color": "#FFB6C1"},
+    "kral": {"price": 200000, "male": "Kral", "female": "Kraliçe", "color": "#FFD700"},
+    "imparator": {"price": 400000, "male": "İmparator", "female": "İmparatoriçe", "color": "#FF6347"}
 }
 
-# Yüzükler
+# Yüzükler (fiyatlar artırıldı)
 rings = {
-    "gümüş yüzük": {
-        "price": 1000,
+    "gümüş_yüzük": {
+        "price": 3000,
         "description": "Basit gümüş yüzük"
     },
-    "altın yüzük": {
-        "price": 2500,
+    "altın_yüzük": {
+        "price": 7500,
         "description": "Değerli altın yüzük"
     },
-    "elmas yüzük": {
-        "price": 5000,
+    "elmas_yüzük": {
+        "price": 15000,
         "description": "Göz kamaştırıcı elmas yüzük"
     },
-    "royal yüzük": {
-        "price": 10000,
+    "royal_yüzük": {
+        "price": 30000,
         "description": "Kraliyet ailesine özel yüzük"
     },
-    "efsane yüzük": {
-        "price": 20000,
+    "efsane_yüzük": {
+        "price": 60000,
         "description": "Efsanevi güçlerle dolu yüzük"
     },
-    "sonsuzluk yüzüğü": {
-        "price": 50000,
+    "sonsuzluk_yüzüğü": {
+        "price": 150000,
         "description": "Sonsuz aşkı temsil eden yüzük"
     }
 }
+

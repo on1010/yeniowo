@@ -1,4 +1,3 @@
-
 from highrise import *
 from highrise.models import *
 from asyncio import run as arun
@@ -56,7 +55,7 @@ class Bot(BaseBot):
                 "marriage_ring": None  # Evlilik yüzüğü
             }
             self.save_data()
-        
+
         # Eski kullanıcılar için yeni alanları ekle
         user_data = self.data["users"][user_id]
         if "owned_titles" not in user_data:
@@ -67,7 +66,7 @@ class Bot(BaseBot):
             user_data["experience"] = 0
         if "marriage_ring" not in user_data:
             user_data["marriage_ring"] = None
-            
+
         return user_data
 
     def format_user_title(self, username, user_data):
@@ -324,22 +323,22 @@ Takılan itemler hayvanın gücünü artırır
 
             points_earned = animal_data["power"] * 2
             exp_earned = animal_data["power"]
-            
+
             user_data["points"] += points_earned
             user_data["experience"] += exp_earned
 
             # Seviye atladı mı kontrol et
             level_up = self.calculate_level_up(user_data)
-            
+
             self.save_data()
 
             result_msg = f"🎉 {formatted_name} {animal_name.upper()} yakaladı! (+{points_earned} puan)"
             whisper_msg = f"🎉 {animal_name.upper()} yakaladınız! +{points_earned} puan +{exp_earned} deneyim"
-            
+
             if level_up:
                 result_msg += f" 📈 LEVEL UP! Seviye {user_data['level']}!"
                 whisper_msg += f"\n📈 LEVEL UP! Seviye {user_data['level']} oldunuz!"
-                
+
             await self.send_whisper_chunked(user.id, whisper_msg)
         else:
             # Başarısız av
@@ -385,23 +384,23 @@ Takılan itemler hayvanın gücünü artırır
     async def show_titles_command(self, user: User):
         """Sahip olunan ünvanları göster"""
         user_data = self.get_user_data(user.id)
-        
+
         titles_text = "👑 SAHİP OLDUĞUNUZ ÜNVANLAR 👑\n\n"
         current_title = user_data.get("title", "çırak")
-        
+
         for title_key in user_data.get("owned_titles", ["çırak"]):
             if title_key in titles:
                 title_info = titles[title_key]
                 title_name = title_info["male"] if user_data["gender"] == "male" else title_info["female"]
-                
+
                 if title_key == current_title:
                     titles_text += f"👑 {title_name} ⭐ (Aktif)\n"
                 else:
                     titles_text += f"👑 {title_name}\n"
-        
+
         titles_text += f"\n💡 Ünvan değiştirmek için: !ünvan_değiştir [ünvan]\n"
         titles_text += f"Örnek: !ünvan_değiştir baron"
-        
+
         await self.send_whisper_chunked(user.id, titles_text)
 
     async def change_title_command(self, user: User, message: str):
@@ -921,25 +920,19 @@ Takılan itemler hayvanın gücünü artırır
                 # Kullanıcının pozisyonunu al
                 response = await self.highrise.get_room_users()
                 user_position = None
-                
+
                 for room_user, position in response.content:
                     if room_user.id == user.id:
                         user_position = position
                         break
-                
+
                 if user_position:
                     # Pozisyonu kaydet
                     self.bot_position = user_position
-                    
+
                     # Bot'u kullanıcının yanına ışınla
-                    session = await self.highrise.get_session()
-                    bot_user_id = session.user_id
-                    
-                    if bot_user_id:
-                        await self.highrise.teleport(bot_user_id, user_position)
-                        await self.send_whisper_chunked(user.id, "✅ Yanınıza geldim ve pozisyonunu kaydettim!")
-                    else:
-                        await self.send_whisper_chunked(user.id, "❌ Bot ID'si alınamadı!")
+                    await self.highrise.teleport(self.highrise.my_id, user_position)
+                    await self.send_whisper_chunked(user.id, "✅ Yanınıza geldim ve pozisyonunu kaydettim!")
                 else:
                     await self.send_whisper_chunked(user.id, "❌ Pozisyonunuz algılanamadı!")
             except Exception as e:
@@ -1480,10 +1473,6 @@ Takılan itemler hayvanın gücünü artırır
             "💍 !market yüzük ile evlilik yüzüğü satın alabilirsiniz!",
             "👑 !market ünvan ile farklı ünvanlar satın alabilirsiniz!",
             "🛡️ !çanta ile itemlerinizi görüp hayvanlarınıza takabilirsiniz!",
-            "💰 Hayvanları satsanız da takımınızdan çıkararak satmayı unutmayın!",
-            "🎯 Takımınızda maksimum 5 hayvan bulunabilir!",
-            "⏰ Avlanma 2 dakikada bir yapılabilir!",
-            "📊 !ünvan komutu ile sahip olduğunuz ünvanları görebilirsiniz!",
             "💸 !puan_gönder ile diğer oyunculara puan gönderebilirsiniz!",
             "📈 Hayvan avlayarak deneyim kazanın ve seviye atlayın!",
             "⚡ !çıkar komutu ile hayvanlarınızdan item çıkarabilirsiniz!"
