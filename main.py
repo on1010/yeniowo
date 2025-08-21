@@ -131,7 +131,7 @@ class Bot(BaseBot):
                 # Gold tip mi kontrol et
                 if hasattr(tip, 'type') and tip.type == "gold":
                     # 100 gold kontrolü
-                    if tip.amount >= 100:
+                    if tip.amount >= 5:
                         user_data = self.get_user_data(sender.id)
                         user_data["username"] = sender.username
                         
