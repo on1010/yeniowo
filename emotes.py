@@ -133,92 +133,92 @@ drop_rates = {
     "yaygın": 81.5       # %81.5
 }
 
-# Market eşyaları (fiyatlar artırıldı)
+# Market eşyaları (fiyatlar yüksek seviyede)
 market_items = {
     "kılıç": {
-        "price": 1500,
+        "price": 15000,
         "power_boost": 10,
         "description": "Saldırı gücünü +10 artırır"
     },
     "kalkan": {
-        "price": 1200,
+        "price": 18000,
         "power_boost": 8,
         "description": "Savunma gücünü +8 artırır"
     },
     "zırh": {
-        "price": 2400,
+        "price": 25000,
         "power_boost": 15,
         "description": "Genel gücü +15 artırır"
     },
     "kristal": {
-        "price": 3600,
+        "price": 35000,
         "power_boost": 20,
         "description": "Büyülü kristal, gücü +20 artırır"
     },
     "rune_taşı": {
-        "price": 4500,
+        "price": 50000,
         "power_boost": 25,
         "description": "Antik güç, gücü +25 artırır"
     },
     "ejder_kalbi": {
-        "price": 6000,
+        "price": 75000,
         "power_boost": 30,
         "description": "Efsanevi güç, gücü +30 artırır"
     },
     "titan_eldiveni": {
-        "price": 9000,
+        "price": 100000,
         "power_boost": 40,
         "description": "Titanların gücü, gücü +40 artırır"
     },
     "tanrı_silahı": {
-        "price": 15000,
+        "price": 150000,
         "power_boost": 60,
         "description": "Tanrısal güç, gücü +60 artırır"
     },
     "sonsuzluk_taşı": {
-        "price": 30000,
+        "price": 250000,
         "power_boost": 100,
         "description": "Sonsuz güç, gücü +100 artırır"
     }
 }
 
-# Ünvanlar (fiyatlar artırıldı ve diva eklendi)
+# Ünvanlar (yüksek fiyatlar)
 titles = {
     "çırak": {"price": 0, "male": "Çırak", "female": "Çırak", "color": "white"},
-    "soylu": {"price": 5000, "male": "Soylu", "female": "Soylu", "color": "#98FB98"},
-    "baron": {"price": 12000, "male": "Baron", "female": "Baroness", "color": "#87CEEB"},
-    "diva": {"price": 10000000, "male": "Diva", "female": "Diva", "color": "#FF69B4"},
-    "kont": {"price": 25000, "male": "Kont", "female": "Kontes", "color": "#DDA0DD"},
-    "dük": {"price": 50000, "male": "Dük", "female": "Düşes", "color": "#F0E68C"},
-    "prens": {"price": 100000, "male": "Prens", "female": "Prenses", "color": "#FFB6C1"},
-    "kral": {"price": 200000, "male": "Kral", "female": "Kraliçe", "color": "#FFD700"},
-    "imparator": {"price": 400000, "male": "İmparator", "female": "İmparatoriçe", "color": "#FF6347"}
+    "soylu": {"price": 50000, "male": "Soylu", "female": "Soylu", "color": "#98FB98"},
+    "baron": {"price": 120000, "male": "Baron", "female": "Baroness", "color": "#87CEEB"},
+    "diva": {"price": 25000000, "male": "Diva", "female": "Diva", "color": "#FF69B4"},
+    "kont": {"price": 250000, "male": "Kont", "female": "Kontes", "color": "#DDA0DD"},
+    "dük": {"price": 500000, "male": "Dük", "female": "Düşes", "color": "#F0E68C"},
+    "prens": {"price": 1000000, "male": "Prens", "female": "Prenses", "color": "#FFB6C1"},
+    "kral": {"price": 2000000, "male": "Kral", "female": "Kraliçe", "color": "#FFD700"},
+    "imparator": {"price": 5000000, "male": "İmparator", "female": "İmparatoriçe", "color": "#FF6347"}
 }
 
-# Yüzükler (fiyatlar artırıldı)
+# Yüzükler (yüksek fiyatlar)
 rings = {
     "gümüş_yüzük": {
-        "price": 3000,
+        "price": 25000,
         "description": "Basit gümüş yüzük"
     },
     "altın_yüzük": {
-        "price": 7500,
+        "price": 50000,
         "description": "Değerli altın yüzük"
     },
     "elmas_yüzük": {
-        "price": 15000,
+        "price": 100000,
         "description": "Göz kamaştırıcı elmas yüzük"
     },
     "royal_yüzük": {
-        "price": 30000,
+        "price": 200000,
         "description": "Kraliyet ailesine özel yüzük"
     },
     "efsane_yüzük": {
-        "price": 60000,
+        "price": 400000,
         "description": "Efsanevi güçlerle dolu yüzük"
     },
     "sonsuzluk_yüzüğü": {
-        "price": 150000,
+        "price": 1000000,
         "description": "Sonsuz aşkı temsil eden yüzük"
     }
 }

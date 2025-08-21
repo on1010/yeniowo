@@ -128,15 +128,26 @@ class Bot(BaseBot):
         try:
             response = await self.highrise.get_messages(conversation_id)
             if isinstance(response, GetMessagesRequest.GetMessagesResponse):
-                message = response.messages[0].content.strip().lower()
+                message = response.messages[0].content.strip()
+                message_parts = message.split()
                 
-                if message == "!slot":
-                    await self.play_slot_dm(user_id, conversation_id)
+                if message_parts[0].lower() == "!slot":
+                    bet_amount = 50  # Default bahis
+                    
+                    # Bahis miktarı belirtilmişse
+                    if len(message_parts) > 1:
+                        try:
+                            bet_amount = int(message_parts[1])
+                        except ValueError:
+                            await self.highrise.send_message(conversation_id, "❌ Geçerli bir bahis miktarı girin!\nÖrnek: !slot 100")
+                            return
+                    
+                    await self.play_slot_dm(user_id, conversation_id, bet_amount)
                     
         except Exception as e:
             print(f"DM error: {e}")
 
-    async def play_slot_dm(self, user_id: str, conversation_id: str):
+    async def play_slot_dm(self, user_id: str, conversation_id: str, bet_amount: int = 50):
         """DM'de slot oyunu oyna"""
         try:
             # Kullanıcı bilgilerini al
@@ -145,6 +156,15 @@ class Bot(BaseBot):
             
             user_data = self.get_user_data(user_id)
             user_data["username"] = username
+            
+            # Bahis kontrolü
+            if bet_amount < 50:
+                await self.highrise.send_message(conversation_id, "❌ Minimum bahis 50 puandır!")
+                return
+            
+            if bet_amount > 10000:
+                await self.highrise.send_message(conversation_id, "❌ Maksimum bahis 10,000 puandır!")
+                return
             
             # Cooldown kontrolü
             current_time = time.time()
@@ -157,8 +177,8 @@ class Bot(BaseBot):
                     return
             
             # Puan kontrolü
-            if user_data["points"] < 50:
-                await self.highrise.send_message(conversation_id, "❌ Slot oynamak için en az 50 puanınız olmalı!")
+            if user_data["points"] < bet_amount:
+                await self.highrise.send_message(conversation_id, f"❌ Slot oynamak için en az {bet_amount} puanınız olmalı!")
                 return
             
             # Slot cooldown'ları başlat
@@ -167,9 +187,9 @@ class Bot(BaseBot):
             self.slot_cooldowns[user_id] = current_time
             
             # Puan kes
-            user_data["points"] -= 50
+            user_data["points"] -= bet_amount
             
-            # Slot sembolleri
+            # Slot sembolleri ve ağırlıkları
             symbols = ["🍒", "🍋", "🍊", "🍇", "🔔", "💎", "7️⃣"]
             
             # 3 sembol çek
@@ -177,32 +197,44 @@ class Bot(BaseBot):
             slot2 = random.choice(symbols)
             slot3 = random.choice(symbols)
             
-            # Sonucu hesapla
+            # Kazanma oranlarını hesapla
             win_amount = 0
-            result_msg = f"🎰 SLOT OYUNU 🎰\n\n[ {slot1} | {slot2} | {slot3} ]\n\n"
+            result_msg = f"🎰 SLOT OYUNU 🎰\n💰 Bahis: {bet_amount} puan\n\n[ {slot1} | {slot2} | {slot3} ]\n\n"
+            
+            # %10 jackpot şansı kontrol et
+            jackpot_chance = random.randint(1, 100)
             
             # Kazanma durumları
             if slot1 == slot2 == slot3:
-                if slot1 == "💎":
-                    win_amount = 1000
-                    result_msg += "💎 JACKPOT! 1000 puan kazandınız!"
-                elif slot1 == "7️⃣":
-                    win_amount = 500
-                    result_msg += "🎯 SÜPER! 500 puan kazandınız!"
+                # Üçlü eşleşme - jackpot!
+                if jackpot_chance <= 10:  # %10 jackpot şansı
+                    win_amount = bet_amount * 20  # 20x çarpan
+                    result_msg += f"🎉 MEGA JACKPOT! 🎉\n💎 {win_amount} puan kazandınız! (20x)"
                 else:
-                    win_amount = 200
-                    result_msg += "🎉 KAZANDINIZ! 200 puan kazandınız!"
-            elif slot1 == slot2 or slot2 == slot3 or slot1 == slot3:
-                win_amount = 75
-                result_msg += "✨ İkili! 75 puan kazandınız!"
+                    win_amount = bet_amount * 5  # 5x çarpan
+                    result_msg += f"🏆 ÜÇLÜ! {win_amount} puan kazandınız! (5x)"
+            elif (slot1 == slot2 or slot2 == slot3 or slot1 == slot3):
+                # İkili eşleşme - %30 şans
+                double_chance = random.randint(1, 100)
+                if double_chance <= 30:  # %30 ikili şansı
+                    win_amount = int(bet_amount * 1.5)  # 1.5x çarpan
+                    result_msg += f"✨ İKİLİ! {win_amount} puan kazandınız! (1.5x)"
+                else:
+                    result_msg += f"💔 Şanssızlık! {bet_amount} puan kaybedildi."
             else:
-                result_msg += "😞 Kaybettiniz! 50 puan kaybedildi."
+                result_msg += f"😞 Kaybettiniz! {bet_amount} puan kaybedildi."
             
             # Kazancı ekle
             user_data["points"] += win_amount
             self.save_data()
             
-            result_msg += f"\n💰 Yeni bakiyeniz: {user_data['points']} puan"
+            result_msg += f"\n\n💰 Yeni bakiyeniz: {user_data['points']} puan"
+            
+            # Güzel emojiler ekle
+            if win_amount > bet_amount * 10:
+                result_msg += "\n🎊🎉🎊 BÜYÜK KAZANÇ! 🎊🎉🎊"
+            elif win_amount > bet_amount:
+                result_msg += "\n🎈 Tebrikler! 🎈"
             
             await self.highrise.send_message(conversation_id, result_msg)
             
@@ -249,19 +281,19 @@ class Bot(BaseBot):
 ⚔️ DÜELLO SİSTEMİ ⚔️
 !düello @kullanıcı [puan] - Düello teklif et
 !onayla @kullanıcı - Düello kabul et
-!onaylama @kullanıcı - Düello reddet
+!reddet @kullanıcı - Düello reddet
 !saldır - Düelloda saldır
 !savun - Düelloda savun
 
 🎰 SLOT OYUNU 🎰
-DM'den !slot yazarak slot oynayabilirsiniz!
-• Oynama bedeli: 50 puan
+DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
+• Min bahis: 50 puan, Max bahis: 10,000 puan
 • Cooldown: 5 dakika
-• Kazanç şansları:
-  💎💎💎 = 1000 puan (Jackpot)
-  7️⃣7️⃣7️⃣ = 500 puan (Süper)
-  Aynı 3 sembol = 200 puan
-  İkili eşleşme = 75 puan
+• Kazanç oranları:
+  🎊 MEGA JACKPOT: 20x (%10 şans)
+  🏆 ÜÇLÜ: 5x çarpan
+  ✨ İKİLİ: 1.5x çarpan (%30 şans)
+• Örnek: !slot 500
 
 💡 İTEMLER NASIL KULLANILIR?
 !çanta komutu ile itemlerinizi görün
@@ -352,7 +384,7 @@ Takılan itemler hayvanın gücünü artırır
             await self.accept_duel(user, message)
 
         # Düello reddetme
-        elif message_lower.startswith("!onaylama"):
+        elif message_lower.startswith("!reddet"):
             await self.reject_duel(user, message)
 
         # Bilgi komutu
@@ -1204,6 +1236,11 @@ Takılan itemler hayvanın gücünü artırır
         if animal_name not in user_data["equipped_items"]:
             user_data["equipped_items"][animal_name] = []
 
+        # Maksimum item sayısı kontrolü
+        if len(user_data["equipped_items"][animal_name]) >= 3:
+            await self.send_whisper_chunked(user.id, f"❌ {animal_name.title()} hayvanına maksimum 3 item takabilirsiniz!")
+            return
+
         # Zaten takılmış mı kontrol et
         if item_name in user_data["equipped_items"][animal_name]:
             await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} zaten {animal_name.title()} hayvanına takılmış!")
@@ -1340,7 +1377,7 @@ Takılan itemler hayvanın gücünü artırır
             "timestamp": time.time()
         }
 
-        await self.highrise.chat(f"⚔️ {user.username}, {target_username} kullanıcısına {bet_amount} puanlık düello teklif etti!\n{target_username}, kabul etmek için !onayla - reddetmek için !onaylama yazın!")
+        await self.highrise.chat(f"⚔️ {user.username}, {target_username} kullanıcısına {bet_amount} puanlık düello teklif etti!\n{target_username}, kabul etmek için !onayla - reddetmek için !reddet yazın!")
 
     async def accept_duel(self, user: User, message: str):
         """Düello kabul etme"""
@@ -1577,12 +1614,14 @@ Takılan itemler hayvanın gücünü artırır
             "🏹 !av komutu ile avlanıp hayvan toplayabilirsiniz!",
             "🦁 !zoo komutu ile hayvan koleksiyonunuzu yönetebilirsiniz!",
             "⚔️ !düello komutu ile diğer oyuncularla düello yapabilirsiniz!",
+            "🎰 DM'den !slot [bahis] yazarak slot oynayabilirsiniz! (50-10,000 puan)",
             "💍 !market yüzük ile evlilik yüzüğü satın alabilirsiniz!",
             "👑 !market ünvan ile farklı ünvanlar satın alabilirsiniz!",
             "🛡️ !çanta ile itemlerinizi görüp hayvanlarınıza takabilirsiniz!",
             "💸 !puan_gönder ile diğer oyunculara puan gönderebilirsiniz!",
             "📈 Hayvan avlayarak deneyim kazanın ve seviye atlayın!",
-            "⚡ !çıkar komutu ile hayvanlarınızdan item çıkarabilirsiniz!"
+            "⚡ !çıkar komutu ile hayvanlarınızdan item çıkarabilirsiniz!",
+            "🎯 Slot'ta %10 jackpot şansı! MEGA JACKPOT için şansınızı deneyin!"
         ]
 
         while True:
