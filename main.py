@@ -10,6 +10,7 @@ import time
 import json
 import os
 from emotes import animals, drop_rates, market_items, titles, rings
+from highrise.models import GetMessagesRequest
 
 class Bot(BaseBot):
     def __init__(self):
@@ -23,6 +24,7 @@ class Bot(BaseBot):
         self.active_duels = {}  # Aktif düellolar
         self.duel_requests = {}  # Düello istekleri
         self.duel_cooldowns = {}  # Düello cooldown'ları
+        self.slot_cooldowns = {}  # Slot oyunu cooldown'ları
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -121,6 +123,101 @@ class Bot(BaseBot):
         welcome_msg = f"✨ Hoş geldiniz {formatted_name}! ✨\n🏹 Avlanmaya hazır mısınız?"
         await self.send_whisper_chunked(user.id, welcome_msg)
 
+    async def on_message(self, user_id: str, conversation_id: str, is_new_conversation: bool) -> None:
+        """DM mesaj işleme - slot oyunu"""
+        try:
+            response = await self.highrise.get_messages(conversation_id)
+            if isinstance(response, GetMessagesRequest.GetMessagesResponse):
+                message = response.messages[0].content.strip().lower()
+                
+                if message == "!slot":
+                    await self.play_slot_dm(user_id, conversation_id)
+                    
+        except Exception as e:
+            print(f"DM error: {e}")
+
+    async def play_slot_dm(self, user_id: str, conversation_id: str):
+        """DM'de slot oyunu oyna"""
+        try:
+            # Kullanıcı bilgilerini al
+            user_info = await self.webapi.get_user(user_id)
+            username = user_info.user.username
+            
+            user_data = self.get_user_data(user_id)
+            user_data["username"] = username
+            
+            # Cooldown kontrolü
+            current_time = time.time()
+            if user_id in getattr(self, 'slot_cooldowns', {}):
+                time_left = 300 - (current_time - self.slot_cooldowns[user_id])  # 5 dakika
+                if time_left > 0:
+                    minutes = int(time_left // 60)
+                    seconds = int(time_left % 60)
+                    await self.highrise.send_message(conversation_id, f"⏰ {minutes}:{seconds:02d} sonra tekrar slot oynayabilirsiniz!")
+                    return
+            
+            # Puan kontrolü
+            if user_data["points"] < 50:
+                await self.highrise.send_message(conversation_id, "❌ Slot oynamak için en az 50 puanınız olmalı!")
+                return
+            
+            # Slot cooldown'ları başlat
+            if not hasattr(self, 'slot_cooldowns'):
+                self.slot_cooldowns = {}
+            self.slot_cooldowns[user_id] = current_time
+            
+            # Puan kes
+            user_data["points"] -= 50
+            
+            # Slot sembolleri
+            symbols = ["🍒", "🍋", "🍊", "🍇", "🔔", "💎", "7️⃣"]
+            
+            # 3 sembol çek
+            slot1 = random.choice(symbols)
+            slot2 = random.choice(symbols)
+            slot3 = random.choice(symbols)
+            
+            # Sonucu hesapla
+            win_amount = 0
+            result_msg = f"🎰 SLOT OYUNU 🎰\n\n[ {slot1} | {slot2} | {slot3} ]\n\n"
+            
+            # Kazanma durumları
+            if slot1 == slot2 == slot3:
+                if slot1 == "💎":
+                    win_amount = 1000
+                    result_msg += "💎 JACKPOT! 1000 puan kazandınız!"
+                elif slot1 == "7️⃣":
+                    win_amount = 500
+                    result_msg += "🎯 SÜPER! 500 puan kazandınız!"
+                else:
+                    win_amount = 200
+                    result_msg += "🎉 KAZANDINIZ! 200 puan kazandınız!"
+            elif slot1 == slot2 or slot2 == slot3 or slot1 == slot3:
+                win_amount = 75
+                result_msg += "✨ İkili! 75 puan kazandınız!"
+            else:
+                result_msg += "😞 Kaybettiniz! 50 puan kaybedildi."
+            
+            # Kazancı ekle
+            user_data["points"] += win_amount
+            self.save_data()
+            
+            result_msg += f"\n💰 Yeni bakiyeniz: {user_data['points']} puan"
+            
+            await self.highrise.send_message(conversation_id, result_msg)
+            
+        except Exception as e:
+            print(f"Slot error: {e}")
+            await self.highrise.send_message(conversation_id, "❌ Slot oynarken bir hata oluştu!")
+
+    async def get_username(self, user_id):
+        """Kullanıcı adını al"""
+        try:
+            user_info = await self.webapi.get_user(user_id)
+            return user_info.user.username
+        except:
+            return "Unknown"
+
     async def on_chat(self, user: User, message: str) -> None:
         message_lower = message.strip().lower()
         user_data = self.get_user_data(user.id)
@@ -155,6 +252,16 @@ class Bot(BaseBot):
 !onaylama @kullanıcı - Düello reddet
 !saldır - Düelloda saldır
 !savun - Düelloda savun
+
+🎰 SLOT OYUNU 🎰
+DM'den !slot yazarak slot oynayabilirsiniz!
+• Oynama bedeli: 50 puan
+• Cooldown: 5 dakika
+• Kazanç şansları:
+  💎💎💎 = 1000 puan (Jackpot)
+  7️⃣7️⃣7️⃣ = 500 puan (Süper)
+  Aynı 3 sembol = 200 puan
+  İkili eşleşme = 75 puan
 
 💡 İTEMLER NASIL KULLANILIR?
 !çanta komutu ile itemlerinizi görün
