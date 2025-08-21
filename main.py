@@ -10,7 +10,7 @@ import time
 import json
 import os
 from emotes import animals, drop_rates, market_items, titles, rings
-from highrise.models import GetMessagesRequest
+from highrise.models import GetMessagesRequest, CurrencyItem, Item
 
 class Bot(BaseBot):
     def __init__(self):
@@ -123,13 +123,41 @@ class Bot(BaseBot):
         welcome_msg = f"✨ Hoş geldiniz {formatted_name}! ✨\n🏹 Avlanmaya hazır mısınız?"
         await self.send_whisper_chunked(user.id, welcome_msg)
 
+    async def on_tip(self, sender: User, receiver: User, tip: CurrencyItem | Item) -> None:
+        """Tip handling - mega chest system"""
+        try:
+            # Bot'a tip gönderildi mi kontrol et
+            if receiver.id == self.highrise.my_id:
+                # Gold tip mi kontrol et
+                if hasattr(tip, 'type') and tip.type == "gold":
+                    # 100 gold kontrolü
+                    if tip.amount >= 100:
+                        user_data = self.get_user_data(sender.id)
+                        user_data["username"] = sender.username
+                        
+                        # Mega sandık ver
+                        if "mega_sandık" in user_data["items"]:
+                            user_data["items"]["mega_sandık"] += 1
+                        else:
+                            user_data["items"]["mega_sandık"] = 1
+                        
+                        self.save_data()
+                        
+                        await self.highrise.chat(f"🎁 {sender.username} bota 100+ gold gönderdi ve Mega Sandık kazandı!")
+                        await self.send_whisper_chunked(sender.id, "🎁 Mega Sandık kazandınız! !kullan mega_sandık ile açabilirsiniz.")
+                    else:
+                        await self.send_whisper_chunked(sender.id, f"💡 Mega Sandık için en az 100 gold göndermeniz gerekiyor! (Gönderilen: {tip.amount})")
+        except Exception as e:
+            print(f"Tip error: {e}")
+
     async def on_message(self, user_id: str, conversation_id: str, is_new_conversation: bool) -> None:
-        """DM mesaj işleme - slot oyunu"""
+        """DM mesaj işleme - slot oyunu, yardım ve bilgi"""
         try:
             response = await self.highrise.get_messages(conversation_id)
             if isinstance(response, GetMessagesRequest.GetMessagesResponse):
                 message = response.messages[0].content.strip()
                 message_parts = message.split()
+                message_lower = message.lower()
                 
                 if message_parts[0].lower() == "!slot":
                     bet_amount = 50  # Default bahis
@@ -143,6 +171,90 @@ class Bot(BaseBot):
                             return
                     
                     await self.play_slot_dm(user_id, conversation_id, bet_amount)
+                
+                elif message_lower == "!yardım" or message_lower == "!help":
+                    help_text = """🎮 OYUN KOMUTLARI 🎮
+!av - Avlanmaya çık (2 dakika cooldown)
+!zoo - Hayvan koleksiyonunu görüntüle
+!zoo ekle [hayvan] - Takıma hayvan ekle (max 5)
+!zoo çıkar [hayvan] - Takımdan hayvan çıkar
+!zoo sat [hayvan] [miktar] - Hayvan sat
+!çanta - İtem çantanızı görün
+!tak [item] [hayvan] - Hayvana item tak
+!çıkar [item] [hayvan] - Hayvantan item çıkar
+!kullan [item] - Sandık gibi özel itemleri kullan
+!market - Market sistemini göster
+!satın_al [kategori] [isim] - Satın alma
+!profil - Profilini görüntüle
+!profil @kullanıcı - Başkasının profilini gör
+!ünvan - Sahip olduğunuz ünvanları göster
+!ünvan_değiştir [ünvan] - Ünvanı değiştir
+!puan_gönder @kullanıcı [miktar] - Puan gönder
+!evlen @kullanıcı - Evlenme teklifi et
+!kabul_et @kullanıcı - Evlenme teklifini kabul et
+!ayrıl - Eşinizden boşanın
+!cinsiyet erkek/kadın - Cinsiyetini ayarla
+⚔️ DÜELLO SİSTEMİ ⚔️
+!düello @kullanıcı [puan] - Düello teklif et
+!onayla @kullanıcı - Düello kabul et
+!reddet @kullanıcı - Düello reddet
+!saldır - Düelloda saldır
+!savun - Düelloda savun
+
+🎰 SLOT OYUNU 🎰
+DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
+• Min bahis: 50 puan, Max bahis: 10,000 puan
+• Cooldown: 5 dakika
+• Kazanç oranları:
+  🎊 MEGA JACKPOT: 20x (%10 şans)
+  🏆 ÜÇLÜ: 5x çarpan
+  ✨ İKİLİ: 1.5x çarpan (%30 şans)
+• Örnek: !slot 500
+
+🎁 MEGA SANDIK SİSTEMİ 🎁
+• Bota 100+ gold gönder = Mega Sandık kazan!
+• !kullan mega_sandık ile aç
+• İçinden: İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!
+• !slist ile sandık fiyatlarını gör
+
+💡 İTEMLER NASIL KULLANILIR?
+!çanta komutu ile itemlerinizi görün
+!tak [item] [hayvan] ile hayvanınıza item takın
+!çıkar [item] [hayvan] ile itemı çıkarın
+Takılan itemler hayvanın gücünü artırır
+
+📊 ADMIN KOMUTLARI (Sadece adminler)
+!admin_ekle @kullanıcı - Admin ekle
+!puan_ekle @kullanıcı miktar - Puan ekle
+!puan_sil @kullanıcı miktar - Puan sil
+!gell - Botu yanına çağır
+!restart - Botu yeniden başlat
+!bwallet - Bot cüzdanını gör
+!withdraw [miktar] - Bottan gold çek"""
+                    await self.highrise.send_message(conversation_id, help_text)
+                
+                elif message_lower == "!bilgi":
+                    info_text = """💡 BOT BİLGİLERİ 💡
+Bu bot, @Atknz tarafından kodlanmış owo tarzı avcılık oyunu botudur.
+Temel özellikleri şunlardır:
+- Hayvan avlama ve toplama sistemi
+- Takım yönetimi ve hayvanlara item takma/çıkarma
+- Market sistemi ile item, ünvan ve yüzük satın alma
+- Ünvan sistemi ve ünvan değiştirme
+- Seviye sistemi ve deneyim kazanma
+- Oyuncular arası puan transferi
+- Evlilik ve boşanma sistemi (yüzük bilgisi ile)
+- Düello sistemi ile oyuncular arası rekabet
+- Puanlama sistemi ve profiller
+- Admin komutları ile bot yönetimi
+- Ünvana göre nadir hayvan yakalama bonusu
+- MEGA SANDIK SİSTEMİ: 100+ gold gönder, mega sandık kazan!
+
+Kullanabileceğiniz komutlar için !yardım yazın!
+Seviye sistemi: Hayvan avlayarak deneyim kazanın!
+Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!
+Mega Sandık: En değerli ödülleri içerir!"""
+                    await self.highrise.send_message(conversation_id, info_text)
                     
         except Exception as e:
             print(f"DM error: {e}")
@@ -250,14 +362,105 @@ class Bot(BaseBot):
         except:
             return "Unknown"
 
+    async def restart_bot(self):
+        """Bot'u yeniden başlat"""
+        import os
+        import sys
+        os.execv(sys.executable, ['python'] + sys.argv)
+
+    async def bot_wallet(self, user: User, message: str):
+        """Bot cüzdanını göster"""
+        if user.username in self.admins or user.username == "Atknz":
+            wallet = await self.highrise.get_wallet()
+            for item in wallet.content:
+                if item.type == "gold":
+                    gold = item.amount
+                    await self.highrise.send_whisper(user.id, f"Efendim, mevcut bakiyem {gold} altın!")
+                    return
+            await self.highrise.send_whisper(user.id, f"Merhaba, {user.username}! Hiç altınım yok.")
+        else:
+            await self.highrise.send_whisper(user.id, "Bu komuta erişiminiz yok")
+
     async def on_chat(self, user: User, message: str) -> None:
         message_lower = message.strip().lower()
         user_data = self.get_user_data(user.id)
         user_data["username"] = user.username
         self.save_data()
 
+        # Restart komutu
+        if message == "!restart" and (user.username == "Atknz" or user.username in self.admins):
+            try:
+                await self.highrise.send_whisper(user.id, "Bot yeniden başlatılıyor...")
+                await self.restart_bot()
+            except Exception as e:
+                print("Error in !restart command: ", e)
+
+        # Bot wallet komutu
+        elif message.startswith("!bwallet"):
+            try:
+                await self.bot_wallet(user, message)
+            except:
+                pass
+
+        # Withdraw komutu
+        elif message.startswith("!withdraw ") and (user.username in self.admins or user.username == "Atknz"):
+            try:
+                parts = message.split(" ")
+                if len(parts) != 2:
+                    await self.highrise.send_whisper(user.id, "\nKullanım: !withdraw [numara].")
+                    return
+                try:
+                    amount = int(parts[1])
+                except:
+                    await self.highrise.send_whisper(user.id, "Ondalık sayılar ve kesirler kullanmayın, sadece tam sayılar [numara].")
+                    return
+                bot_wallet = await self.highrise.get_wallet()
+                bot_amount = bot_wallet.content[0].amount
+                if bot_amount <= amount:
+                    await self.highrise.send_whisper(user.id, "Efendim, yeterli bakiyem yok.")
+                    return
+                
+                bars_dictionary = {10000: "gold_bar_10k",
+                               5000: "gold_bar_5000",
+                               1000: "gold_bar_1k",
+                               500: "gold_bar_500",
+                               100: "gold_bar_100",
+                               50: "gold_bar_50",
+                               10: "gold_bar_10",
+                               5: "gold_bar_5",
+                               1: "gold_bar_1"}
+                fees_dictionary = {10000: 1000,
+                               5000: 500,
+                               1000: 100,
+                               500: 50,
+                               100: 10,
+                               50: 5,
+                               10: 1,
+                               5: 1,
+                               1: 1}
+                tip = []
+                total = 0
+                for bar in bars_dictionary:
+                    if amount >= bar:
+                        bar_amount = amount // bar
+                        amount = amount % bar
+                        for i in range(bar_amount):
+                            tip.append(bars_dictionary[bar])
+                            total = bar+fees_dictionary[bar]
+                if total > bot_amount:
+                    await self.highrise.send_whisper(user.id, "Efendim, yeterli fonlarım yok.")
+                    return
+                tip_string = ",".join(tip)
+                await self.highrise.tip_user(user.id, tip_string)
+            except Exception as e:
+                print("Error in !withdraw:", e)
+
+        # Sandık listesi komutu
+        elif message_lower == "!slist":
+            await self.show_chest_list(user)
+
         # Yardım komutu
-        if message_lower == "!yardım" or message_lower == "!help":
+        elif message_lower == "!yardım" or message_lower == "!help":
             help_text = """🎮 OYUN KOMUTLARI 🎮
 !av - Avlanmaya çık (2 dakika cooldown)
 !zoo - Hayvan koleksiyonunu görüntüle
@@ -296,6 +499,12 @@ DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
   ✨ İKİLİ: 1.5x çarpan (%30 şans)
 • Örnek: !slot 500
 
+🎁 MEGA SANDIK SİSTEMİ 🎁
+• Bota 100+ gold gönder = Mega Sandık kazan!
+• !kullan mega_sandık ile aç
+• İçinden: İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!
+• !slist ile sandık fiyatlarını gör
+
 💡 İTEMLER NASIL KULLANILIR?
 !çanta komutu ile itemlerinizi görün
 !tak [item] [hayvan] ile hayvanınıza item takın
@@ -306,7 +515,10 @@ Takılan itemler hayvanın gücünü artırır
 !admin_ekle @kullanıcı - Admin ekle
 !puan_ekle @kullanıcı miktar - Puan ekle
 !puan_sil @kullanıcı miktar - Puan sil
-!gell - Botu yanına çağır"""
+!gell - Botu yanına çağır
+!restart - Botu yeniden başlat
+!bwallet - Bot cüzdanını gör
+!withdraw [miktar] - Bottan gold çek"""
             await self.send_whisper_chunked(user.id, help_text)
 
         # Av komutu
@@ -1214,6 +1426,12 @@ Takılan itemler hayvanın gücünü artırır
                     inventory_text += f"   !kullan basit_sandık ile aç\n"
                     inventory_text += f"   Efsanevi hayvan, item, ünvan, yüzük veya 10K puan çıkar!\n\n"
                     continue
+                elif item_name == "mega_sandık":
+                    inventory_text += f"🎁 {item_name.title()}: {count}x\n"
+                    inventory_text += f"   Bota 100+ gold gönder = Mega Sandık kazan!\n"
+                    inventory_text += f"   !kullan mega_sandık ile aç\n"
+                    inventory_text += f"   İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!\n\n"
+                    continue
                 
                 # Item türünü bul
                 if item_name in market_items:
@@ -1327,24 +1545,30 @@ Takılan itemler hayvanın gücünü artırır
         """Item kullanma komutu (sandık açma)"""
         parts = message.split()
         if len(parts) < 2:
-            await self.send_whisper_chunked(user.id, "❌ Kullanım: !kullan [item]\nÖrnek: !kullan basit_sandık")
+            await self.send_whisper_chunked(user.id, "❌ Kullanım: !kullan [item]\nÖrnek: !kullan basit_sandık veya !kullan mega_sandık")
             return
 
         user_data = self.get_user_data(user.id)
         item_name = " ".join(parts[1:]).lower()
 
         # Sandık kontrolü
-        if item_name != "basit_sandık":
-            await self.send_whisper_chunked(user.id, "❌ Sadece sandıkları kullanabilirsiniz!")
+        if item_name not in ["basit_sandık", "mega_sandık"]:
+            await self.send_whisper_chunked(user.id, "❌ Sadece sandıkları kullanabilirsiniz! (basit_sandık, mega_sandık)")
             return
 
         # Sandık var mı kontrolü
         if item_name not in user_data.get("items", {}) or user_data["items"][item_name] <= 0:
-            await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} yok! Avlanarak bulabilirsiniz (%5 şans)")
+            if item_name == "basit_sandık":
+                await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} yok! Avlanarak bulabilirsiniz (%5 şans)")
+            else:
+                await self.send_whisper_chunked(user.id, f"❌ {item_name.title()} yok! Bota 100+ gold göndererek kazanabilirsiniz!")
             return
 
-        # Sandık aç
-        await self.open_basic_chest(user, user_data)
+        # Sandık türüne göre aç
+        if item_name == "basit_sandık":
+            await self.open_basic_chest(user, user_data)
+        elif item_name == "mega_sandık":
+            await self.open_mega_chest(user, user_data)
 
     async def open_basic_chest(self, user: User, user_data: dict):
         """Basit sandık açma"""
@@ -1420,6 +1644,66 @@ Takılan itemler hayvanın gücünü artırır
         self.save_data()
         await self.send_whisper_chunked(user.id, result_msg)
         await self.highrise.chat(f"📦 {user.username} bir Basit Sandık açtı!")
+
+    async def open_mega_chest(self, user: User, user_data: dict):
+        """Mega sandık açma"""
+        # Sandığı sil
+        user_data["items"]["mega_sandık"] -= 1
+        if user_data["items"]["mega_sandık"] <= 0:
+            del user_data["items"]["mega_sandık"]
+
+        # Rastgele kategori seç (en pahalı olanlar)
+        categories = ["ünvan", "item", "yüzük", "puan"]
+        selected_category = random.choice(categories)
+        
+        result_msg = "🎁 MEGA SANDIK AÇILDI! 🎁\n\n"
+
+        if selected_category == "ünvan":
+            # İmparator ünvanı ver
+            if "imparator" not in user_data.get("owned_titles", []):
+                user_data["owned_titles"].append("imparator")
+                result_msg += f"👑 İMPARATOR ÜNVANI!\nÜnvan koleksiyonunuza eklendi!"
+            else:
+                # Zaten sahipse 5M puan ver
+                bonus_points = 5000000
+                user_data["points"] += bonus_points
+                result_msg += f"👑 İmparator Ünvanı!\nZaten sahipsiniz! +{bonus_points:,} bonus puan!"
+
+        elif selected_category == "item":
+            # En pahalı item (son item)
+            item_names = list(market_items.keys())
+            selected_item = item_names[-1]  # En son item en pahalısı
+            
+            if selected_item in user_data["items"]:
+                user_data["items"][selected_item] += 1
+            else:
+                user_data["items"][selected_item] = 1
+                
+            result_msg += f"⚔️ Premium İtem: {selected_item.title()}!\nÇantanıza eklendi!"
+
+        elif selected_category == "yüzük":
+            # En pahalı yüzük (son yüzük)
+            ring_names = list(rings.keys())
+            selected_ring = ring_names[-1]  # En son yüzük en pahalısı
+            
+            if selected_ring in user_data["items"]:
+                user_data["items"][selected_ring] += 1
+            else:
+                user_data["items"][selected_ring] = 1
+                
+            result_msg += f"💍 Premium Yüzük: {selected_ring.title()}!\nÇantanıza eklendi!"
+
+        elif selected_category == "puan":
+            # 5 milyon puan
+            bonus_points = 5000000
+            user_data["points"] += bonus_points
+            result_msg += f"💰 MEGA PUAN: {bonus_points:,} puan!\nHesabınıza eklendi!"
+
+        result_msg += f"\n\n💎 Yeni bakiyeniz: {user_data['points']:,} puan"
+        
+        self.save_data()
+        await self.send_whisper_chunked(user.id, result_msg)
+        await self.highrise.chat(f"🎁 {user.username} bir MEGA SANDIK açtı!")
 
     def calculate_animal_power(self, user_data, animal_name):
         """Hayvanın toplam gücünü hesapla (item bonusları dahil)"""
@@ -1753,7 +2037,11 @@ Takılan itemler hayvanın gücünü artırır
             "⚡ !çıkar komutu ile hayvanlarınızdan item çıkarabilirsiniz!",
             "🎯 Slot'ta %10 jackpot şansı! MEGA JACKPOT için şansınızı deneyin!",
             "📦 Avlanırken %5 şansla Basit Sandık bulabilirsiniz!",
-            "🎁 !kullan basit_sandık ile sandığınızı açıp ödülünüzü alın!"
+            "🎁 !kullan basit_sandık ile sandığınızı açıp ödülünüzü alın!",
+            "💎 MEGA SANDIK: Bota 100+ gold gönder ve mega sandık kazan!",
+            "🎁 Mega Sandık'tan imparator ünvanı, en pahalı itemler veya 5M puan çıkar!",
+            "📋 !slist ile sandık fiyatlarını ve özelliklerini görün!",
+            "💰 DM'den !yardım ve !bilgi komutlarını da kullanabilirsiniz!"
         ]
 
         while True:
@@ -1794,6 +2082,22 @@ Takılan itemler hayvanın gücünü artırır
     async def run(self, room_id, token) -> None:
         await __main__.main(self, room_id, token)
 
+    async def show_chest_list(self, user: User):
+        """Sandık listesi ve fiyatlarını göster"""
+        chest_text = """🎁 SANDIK LİSTESİ VE FİYATLARI 🎁
+
+📦 Basit Sandık: ÜCRETSİZ
+• Avlanırken %5 şansla bulunur
+• İçerik: Efsanevi hayvan, item, ünvan, yüzük veya 10K puan
+
+🎁 Mega Sandık: 100 GOLD
+• Bota 100+ gold gönder = Mega Sandık kazan!
+• İçerik: İmparator ünvanı, en pahalı item/yüzük veya 5M puan
+
+💡 Sandıkları !kullan [sandık_ismi] ile açabilirsiniz!
+Örnek: !kullan mega_sandık"""
+        await self.send_whisper_chunked(user.id, chest_text)
+
     async def info_command(self, user: User):
         """Bilgi komutu"""
         info_text = """💡 BOT BİLGİLERİ 💡
@@ -1810,10 +2114,12 @@ Temel özellikleri şunlardır:
 - Puanlama sistemi ve profiller
 - Admin komutları ile bot yönetimi
 - Ünvana göre nadir hayvan yakalama bonusu
+- MEGA SANDIK SİSTEMİ: 100+ gold gönder, mega sandık kazan!
 
 Kullanabileceğiniz komutlar için !yardım yazın!
 Seviye sistemi: Hayvan avlayarak deneyim kazanın!
-Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!"""
+Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!
+Mega Sandık: En değerli ödülleri içerir!"""
         await self.send_whisper_chunked(user.id, info_text)
 
 
