@@ -25,7 +25,6 @@ class Bot(BaseBot):
         self.duel_requests = {}  # Düello istekleri
         self.duel_cooldowns = {}  # Düello cooldown'ları
         self.slot_cooldowns = {}  # Slot oyunu cooldown'ları
-        self.daily_cooldowns = {} # Günlük ödül cooldown'ları
 
     def load_data(self):
         """Veri dosyasını yükle"""
@@ -33,17 +32,11 @@ class Bot(BaseBot):
             with open(self.data_file, 'r', encoding='utf-8') as f:
                 self.data = json.load(f)
         else:
-            self.data = {"users": {}, "marriages": {}, "daily_cooldowns": {}}
+            self.data = {"users": {}, "marriages": {}}
             self.save_data()
-        
-        # Daily cooldowns verilerini yükle
-        self.daily_cooldowns = self.data.get("daily_cooldowns", {})
 
     def save_data(self):
         """Veriyi dosyaya kaydet"""
-        # Daily cooldowns verilerini data'ya ekle
-        self.data["daily_cooldowns"] = self.daily_cooldowns
-        
         with open(self.data_file, 'w', encoding='utf-8') as f:
             json.dump(self.data, f, ensure_ascii=False, indent=2)
 
@@ -141,15 +134,15 @@ class Bot(BaseBot):
                     if tip.amount >= 100:
                         user_data = self.get_user_data(sender.id)
                         user_data["username"] = sender.username
-
+                        
                         # Mega sandık ver
                         if "mega_sandık" in user_data["items"]:
                             user_data["items"]["mega_sandık"] += 1
                         else:
                             user_data["items"]["mega_sandık"] = 1
-
+                        
                         self.save_data()
-
+                        
                         await self.highrise.chat(f"🎁 {sender.username} bota 100+ gold gönderdi ve Mega Sandık kazandı!")
                         await self.send_whisper_chunked(sender.id, "🎁 Mega Sandık kazandınız! !kullan mega_sandık ile açabilirsiniz.")
                     else:
@@ -165,13 +158,10 @@ class Bot(BaseBot):
                 message = response.messages[0].content.strip()
                 message_parts = message.split()
                 message_lower = message.lower()
-
-                if message_lower == "!daily":
-                    await self.daily_reward(user_id, conversation_id)
-
-                elif message_parts[0].lower() == "!slot":
+                
+                if message_parts[0].lower() == "!slot":
                     bet_amount = 50  # Default bahis
-
+                    
                     # Bahis miktarı belirtilmişse
                     if len(message_parts) > 1:
                         try:
@@ -179,9 +169,9 @@ class Bot(BaseBot):
                         except ValueError:
                             await self.highrise.send_message(conversation_id, "❌ Geçerli bir bahis miktarı girin!\nÖrnek: !slot 100")
                             return
-
+                    
                     await self.play_slot_dm(user_id, conversation_id, bet_amount)
-
+                
                 elif message_lower == "!yardım" or message_lower == "!help":
                     help_text = """🎮 OYUN KOMUTLARI 🎮
 !av - Avlanmaya çık (2 dakika cooldown)
@@ -211,12 +201,6 @@ class Bot(BaseBot):
 !saldır - Düelloda saldır
 !savun - Düelloda savun
 
-🎁 GÜNLÜK ÖDÜL SİSTEMİ 🎁
-DM'den !daily yazarak günlük ödülünüzü alın!
-• 1000 puan günlük ödül
-• 24 saatte bir kullanılabilir
-• Ücretsiz ve kolay!
-
 🎰 SLOT OYUNU 🎰
 DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
 • Min bahis: 50 puan, Max bahis: 10,000 puan
@@ -231,6 +215,7 @@ DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
 • Bota 100+ gold gönder = Mega Sandık kazan!
 • !kullan mega_sandık ile aç
 • İçinden: İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!
+• !slist ile sandık fiyatlarını gör
 
 💡 İTEMLER NASIL KULLANILIR?
 !çanta komutu ile itemlerinizi görün
@@ -247,7 +232,7 @@ Takılan itemler hayvanın gücünü artırır
 !bwallet - Bot cüzdanını gör
 !withdraw [miktar] - Bottan gold çek"""
                     await self.highrise.send_message(conversation_id, help_text)
-
+                
                 elif message_lower == "!bilgi":
                     info_text = """💡 BOT BİLGİLERİ 💡
 Bu bot, @Atknz tarafından kodlanmış owo tarzı avcılık oyunu botudur.
@@ -270,35 +255,9 @@ Seviye sistemi: Hayvan avlayarak deneyim kazanın!
 Ünvan bonusu: Yüksek ünvanlar daha nadir hayvan yakalama şansı verir!
 Mega Sandık: En değerli ödülleri içerir!"""
                     await self.highrise.send_message(conversation_id, info_text)
-
+                    
         except Exception as e:
             print(f"DM error: {e}")
-
-    async def daily_reward(self, user_id: str, conversation_id: str):
-        """Günlük ödül verme"""
-        user_data = self.get_user_data(user_id)
-        username = await self.get_username(user_id)
-        user_data["username"] = username
-
-        current_time = time.time()
-
-        # Cooldown kontrolü (24 saat)
-        if user_id in self.daily_cooldowns:
-            time_left = 86400 - (current_time - self.daily_cooldowns[user_id]) # 24 saat = 86400 saniye
-            if time_left > 0:
-                hours = int(time_left // 3600)
-                minutes = int((time_left % 3600) // 60)
-                seconds = int(time_left % 60)
-                await self.highrise.send_message(conversation_id, f"⏰ Günlük ödülünüzü almak için lütfen {hours} saat, {minutes} dakika ve {seconds:02d} saniye bekleyin.")
-                return
-
-        # Ödülü ver
-        reward_points = 1000
-        user_data["points"] += reward_points
-        self.daily_cooldowns[user_id] = current_time # Cooldown'u güncelle
-        self.save_data()
-
-        await self.highrise.send_message(conversation_id, f"🎁 Günlük ödülünüzü aldınız! +{reward_points} puan kazandınız!")
 
     async def play_slot_dm(self, user_id: str, conversation_id: str, bet_amount: int = 50):
         """DM'de slot oyunu oyna"""
@@ -306,19 +265,19 @@ Mega Sandık: En değerli ödülleri içerir!"""
             # Kullanıcı bilgilerini al
             user_info = await self.webapi.get_user(user_id)
             username = user_info.user.username
-
+            
             user_data = self.get_user_data(user_id)
             user_data["username"] = username
-
+            
             # Bahis kontrolü
             if bet_amount < 50:
                 await self.highrise.send_message(conversation_id, "❌ Minimum bahis 50 puandır!")
                 return
-
+            
             if bet_amount > 10000:
                 await self.highrise.send_message(conversation_id, "❌ Maksimum bahis 10,000 puandır!")
                 return
-
+            
             # Cooldown kontrolü
             current_time = time.time()
             if user_id in getattr(self, 'slot_cooldowns', {}):
@@ -328,35 +287,35 @@ Mega Sandık: En değerli ödülleri içerir!"""
                     seconds = int(time_left % 60)
                     await self.highrise.send_message(conversation_id, f"⏰ {minutes}:{seconds:02d} sonra tekrar slot oynayabilirsiniz!")
                     return
-
+            
             # Puan kontrolü
             if user_data["points"] < bet_amount:
                 await self.highrise.send_message(conversation_id, f"❌ Slot oynamak için en az {bet_amount} puanınız olmalı!")
                 return
-
+            
             # Slot cooldown'ları başlat
             if not hasattr(self, 'slot_cooldowns'):
                 self.slot_cooldowns = {}
             self.slot_cooldowns[user_id] = current_time
-
+            
             # Puan kes
             user_data["points"] -= bet_amount
-
+            
             # Slot sembolleri ve ağırlıkları
             symbols = ["🍒", "🍋", "🍊", "🍇", "🔔", "💎", "7️⃣"]
-
+            
             # 3 sembol çek
             slot1 = random.choice(symbols)
             slot2 = random.choice(symbols)
             slot3 = random.choice(symbols)
-
+            
             # Kazanma oranlarını hesapla
             win_amount = 0
             result_msg = f"🎰 SLOT OYUNU 🎰\n💰 Bahis: {bet_amount} puan\n\n[ {slot1} | {slot2} | {slot3} ]\n\n"
-
+            
             # %10 jackpot şansı kontrol et
             jackpot_chance = random.randint(1, 100)
-
+            
             # Kazanma durumları
             if slot1 == slot2 == slot3:
                 # Üçlü eşleşme - jackpot!
@@ -376,21 +335,21 @@ Mega Sandık: En değerli ödülleri içerir!"""
                     result_msg += f"💔 Şanssızlık! {bet_amount} puan kaybedildi."
             else:
                 result_msg += f"😞 Kaybettiniz! {bet_amount} puan kaybedildi."
-
+            
             # Kazancı ekle
             user_data["points"] += win_amount
             self.save_data()
-
+            
             result_msg += f"\n\n💰 Yeni bakiyeniz: {user_data['points']} puan"
-
+            
             # Güzel emojiler ekle
             if win_amount > bet_amount * 10:
                 result_msg += "\n🎊🎉🎊 BÜYÜK KAZANÇ! 🎊🎉🎊"
             elif win_amount > bet_amount:
                 result_msg += "\n🎈 Tebrikler! 🎈"
-
+            
             await self.highrise.send_message(conversation_id, result_msg)
-
+            
         except Exception as e:
             print(f"Slot error: {e}")
             await self.highrise.send_message(conversation_id, "❌ Slot oynarken bir hata oluştu!")
@@ -460,7 +419,7 @@ Mega Sandık: En değerli ödülleri içerir!"""
                 if bot_amount <= amount:
                     await self.highrise.send_whisper(user.id, "Efendim, yeterli bakiyem yok.")
                     return
-
+                
                 bars_dictionary = {10000: "gold_bar_10k",
                                5000: "gold_bar_5000",
                                1000: "gold_bar_1k",
@@ -530,12 +489,6 @@ Mega Sandık: En değerli ödülleri içerir!"""
 !saldır - Düelloda saldır
 !savun - Düelloda savun
 
-🎁 GÜNLÜK ÖDÜL SİSTEMİ 🎁
-DM'den !daily yazarak günlük ödülünüzü alın!
-• 1000 puan günlük ödül
-• 24 saatte bir kullanılabilir
-• Ücretsiz ve kolay!
-
 🎰 SLOT OYUNU 🎰
 DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
 • Min bahis: 50 puan, Max bahis: 10,000 puan
@@ -550,6 +503,7 @@ DM'den !slot [bahis] yazarak slot oynayabilirsiniz!
 • Bota 100+ gold gönder = Mega Sandık kazan!
 • !kullan mega_sandık ile aç
 • İçinden: İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!
+• !slist ile sandık fiyatlarını gör
 
 💡 İTEMLER NASIL KULLANILIR?
 !çanta komutu ile itemlerinizi görün
@@ -1401,8 +1355,8 @@ Takılan itemler hayvanın gücünü artırır
             except ValueError:
                 await self.send_whisper_chunked(user.id, "❌ Geçerli bir sayı girin!")
 
-    async def accept_duel(self, user: User, message: str):
-        """Düello kabul etme"""
+    async def accept_marriage(self, user: User, message: str):
+        """Evlenme kabul etme"""
         parts = message.split()
         if len(parts) < 2:
             await self.send_whisper_chunked(user.id, "❌ Kullanım: !kabul_et @kullanıcı")
@@ -1464,7 +1418,7 @@ Takılan itemler hayvanın gücünü artırır
             if count > 0:  # Sadece 0'dan fazla olan itemleri göster
                 has_items = True
                 item_data = None
-
+                
                 # Sandık kontrolü
                 if item_name == "basit_sandık":
                     inventory_text += f"📦 {item_name.title()}: {count}x\n"
@@ -1478,7 +1432,7 @@ Takılan itemler hayvanın gücünü artırır
                     inventory_text += f"   !kullan mega_sandık ile aç\n"
                     inventory_text += f"   İmparator ünvanı, en pahalı item/yüzük veya 5M puan çıkar!\n\n"
                     continue
-
+                
                 # Item türünü bul
                 if item_name in market_items:
                     item_data = market_items[item_name]
@@ -1626,38 +1580,38 @@ Takılan itemler hayvanın gücünü artırır
         # Rastgele kategori seç
         categories = ["hayvan", "item", "ünvan", "yüzük", "puan"]
         selected_category = random.choice(categories)
-
+        
         result_msg = "📦 BASIT SANDIK AÇILDI! 📦\n\n"
 
         if selected_category == "hayvan":
             # Efsanevi hayvanlar
             legendary_animals = [name for name, data in animals.items() if data["rarity"] == "efsanevi"]
             selected_animal = random.choice(legendary_animals)
-
+            
             if selected_animal in user_data["animals"]:
                 user_data["animals"][selected_animal] += 1
             else:
                 user_data["animals"][selected_animal] = 1
-
+                
             result_msg += f"🐾 Efsanevi Hayvan: {selected_animal.title()}!\nHayvan koleksiyonunuza eklendi!"
 
         elif selected_category == "item":
             # İlk 5 item
             first_5_items = list(market_items.keys())[:5]
             selected_item = random.choice(first_5_items)
-
+            
             if selected_item in user_data["items"]:
                 user_data["items"][selected_item] += 1
             else:
                 user_data["items"][selected_item] = 1
-
+                
             result_msg += f"⚔️ İtem: {selected_item.title()}!\nÇantanıza eklendi!"
 
         elif selected_category == "ünvan":
             # İlk 2 ünvan (çırak hariç)
             available_titles = ["soylu", "baron"]  # İlk 2 ünvan
             selected_title = random.choice(available_titles)
-
+            
             if selected_title not in user_data.get("owned_titles", []):
                 user_data["owned_titles"].append(selected_title)
                 result_msg += f"👑 Ünvan: {titles[selected_title]['male']}/{titles[selected_title]['female']}!\nÜnvan koleksiyonunuza eklendi!"
@@ -1671,12 +1625,12 @@ Takılan itemler hayvanın gücünü artırır
             # İlk 3 yüzük
             first_3_rings = list(rings.keys())[:3]
             selected_ring = random.choice(first_3_rings)
-
+            
             if selected_ring in user_data["items"]:
                 user_data["items"][selected_ring] += 1
             else:
                 user_data["items"][selected_ring] = 1
-
+                
             result_msg += f"💍 Yüzük: {selected_ring.title()}!\nÇantanıza eklendi!"
 
         elif selected_category == "puan":
@@ -1686,7 +1640,7 @@ Takılan itemler hayvanın gücünü artırır
             result_msg += f"💰 Puan: {bonus_points} puan!\nHesabınıza eklendi!"
 
         result_msg += f"\n\n💎 Yeni bakiyeniz: {user_data['points']} puan"
-
+        
         self.save_data()
         await self.send_whisper_chunked(user.id, result_msg)
         await self.highrise.chat(f"📦 {user.username} bir Basit Sandık açtı!")
@@ -1701,7 +1655,7 @@ Takılan itemler hayvanın gücünü artırır
         # Rastgele kategori seç (en pahalı olanlar)
         categories = ["ünvan", "item", "yüzük", "puan"]
         selected_category = random.choice(categories)
-
+        
         result_msg = "🎁 MEGA SANDIK AÇILDI! 🎁\n\n"
 
         if selected_category == "ünvan":
@@ -1719,24 +1673,24 @@ Takılan itemler hayvanın gücünü artırır
             # En pahalı item (son item)
             item_names = list(market_items.keys())
             selected_item = item_names[-1]  # En son item en pahalısı
-
+            
             if selected_item in user_data["items"]:
                 user_data["items"][selected_item] += 1
             else:
                 user_data["items"][selected_item] = 1
-
+                
             result_msg += f"⚔️ Premium İtem: {selected_item.title()}!\nÇantanıza eklendi!"
 
         elif selected_category == "yüzük":
             # En pahalı yüzük (son yüzük)
             ring_names = list(rings.keys())
             selected_ring = ring_names[-1]  # En son yüzük en pahalısı
-
+            
             if selected_ring in user_data["items"]:
                 user_data["items"][selected_ring] += 1
             else:
                 user_data["items"][selected_ring] = 1
-
+                
             result_msg += f"💍 Premium Yüzük: {selected_ring.title()}!\nÇantanıza eklendi!"
 
         elif selected_category == "puan":
@@ -1746,7 +1700,7 @@ Takılan itemler hayvanın gücünü artırır
             result_msg += f"💰 MEGA PUAN: {bonus_points:,} puan!\nHesabınıza eklendi!"
 
         result_msg += f"\n\n💎 Yeni bakiyeniz: {user_data['points']:,} puan"
-
+        
         self.save_data()
         await self.send_whisper_chunked(user.id, result_msg)
         await self.highrise.chat(f"🎁 {user.username} bir MEGA SANDIK açtı!")
@@ -2087,7 +2041,6 @@ Takılan itemler hayvanın gücünü artırır
             "💎 MEGA SANDIK: Bota 100+ gold gönder ve mega sandık kazan!",
             "🎁 Mega Sandık'tan imparator ünvanı, en pahalı itemler veya 5M puan çıkar!",
             "📋 !slist ile sandık fiyatlarını ve özelliklerini görün!",
-            "💰 DM'den !daily yazarak günlük ödülünüzü alın! (1000 puan)",
             "💰 DM'den !yardım ve !bilgi komutlarını da kullanabilirsiniz!"
         ]
 
