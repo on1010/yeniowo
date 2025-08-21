@@ -33,11 +33,17 @@ class Bot(BaseBot):
             with open(self.data_file, 'r', encoding='utf-8') as f:
                 self.data = json.load(f)
         else:
-            self.data = {"users": {}, "marriages": {}}
+            self.data = {"users": {}, "marriages": {}, "daily_cooldowns": {}}
             self.save_data()
+        
+        # Daily cooldowns verilerini yükle
+        self.daily_cooldowns = self.data.get("daily_cooldowns", {})
 
     def save_data(self):
         """Veriyi dosyaya kaydet"""
+        # Daily cooldowns verilerini data'ya ekle
+        self.data["daily_cooldowns"] = self.daily_cooldowns
+        
         with open(self.data_file, 'w', encoding='utf-8') as f:
             json.dump(self.data, f, ensure_ascii=False, indent=2)
 
